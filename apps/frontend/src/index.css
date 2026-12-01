@@ -36776,7 +36776,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 0 0.25rem 0.5rem 0;
+  padding: 0 0.25rem 0 0;
 }
 
 .TW-GalleryNoir-heading {
@@ -36792,7 +36792,7 @@ body {
   font-size: 0.92rem;
   color: #475569;
   line-height: 1.5;
-  margin: 0 0 1.25rem;
+  margin: 0;
 }
 
 .TW-GalleryNoir-seeStoriesBtn {
@@ -36883,7 +36883,8 @@ body {
 
 /* Specific Card Heights: perfectly calibrated so all 5 columns align to a razor-sharp bottom baseline */
 .TW-GalleryCard--col1-bottom {
-  height: 155px; /* Compact image in Col 1 as requested, cleanly aligned with bottom baseline */
+  flex: 1;
+  min-height: 210px;
 }
 
 .TW-GalleryCard--col2-top {
@@ -36989,6 +36990,10 @@ body {
   .TW-GalleryNoir-col {
     height: auto;
     justify-content: flex-start;
+  }
+  .TW-GalleryCard--col1-bottom {
+    flex: none;
+    height: 220px;
   }
   .TW-Gallery-filteredGrid {
     grid-template-columns: repeat(2, 1fr);
