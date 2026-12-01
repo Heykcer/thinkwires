@@ -31,6 +31,9 @@ const LifeAtThinkwires = () => {
   // Workplace Environment 3-card overlapping deck active index (0 to 2, default 1)
   const [activeWorkplaceIndex, setActiveWorkplaceIndex] = useState(1);
 
+  // Employee-Centric Culture Cosmos-style card carousel active index (0 to 3, default 1)
+  const [activeCulturePillarIndex, setActiveCulturePillarIndex] = useState(1);
+
   const handleCulturePrev = useCallback(() => {
     setActiveCultureIndex((prev) => (prev <= 0 ? CULTURE_THEMES.length - 1 : prev - 1));
   }, []);
@@ -467,14 +470,102 @@ const LifeAtThinkwires = () => {
             </p>
           </div>
 
-          <div className="TW-BenefitsCulture-grid">
-            {EMPLOYEE_CENTRIC_CULTURE.map((pillar) => (
-              <article key={pillar.id} className="TW-BenefitsCulture-card">
-                <div className="TW-BenefitsCulture-num">{pillar.number}</div>
-                <h3 className="TW-BenefitsCulture-title">{pillar.title}</h3>
-                <p className="TW-BenefitsCulture-desc">{pillar.description}</p>
-              </article>
-            ))}
+          <div
+            className="TW-CultureCosmos-stage"
+            aria-label="Employee-Centric Culture showcase"
+          >
+            <div className="TW-CultureCosmos-track">
+              {EMPLOYEE_CENTRIC_CULTURE.map((pillar, idx) => {
+                const count = EMPLOYEE_CENTRIC_CULTURE.length;
+                let offset = idx - activeCulturePillarIndex;
+                if (offset > Math.floor(count / 2)) offset -= count;
+                if (offset < -Math.floor(count / 2)) offset += count;
+                const posClass =
+                  offset === 0
+                    ? 'TW-CultureCosmos-card--center'
+                    : offset === -1
+                    ? 'TW-CultureCosmos-card--left'
+                    : offset === 1
+                    ? 'TW-CultureCosmos-card--right'
+                    : 'TW-CultureCosmos-card--back';
+
+                return (
+                  <article
+                    key={pillar.id}
+                    className={`TW-CultureCosmos-card ${posClass}`}
+                    onClick={() => setActiveCulturePillarIndex(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setActiveCulturePillarIndex(idx);
+                      }
+                    }}
+                    tabIndex={0}
+                    aria-current={offset === 0 ? 'true' : undefined}
+                  >
+                    <div className="TW-CultureCosmos-media">
+                      <img
+                        src={pillar.image}
+                        alt={pillar.title}
+                        className="TW-CultureCosmos-img"
+                        loading="lazy"
+                      />
+                    </div>
+
+                    <div className="TW-CultureCosmos-badge" aria-hidden="true">
+                      {pillar.number}
+                    </div>
+
+                    <div className="TW-CultureCosmos-body">
+                      <h3 className="TW-CultureCosmos-title">{pillar.title}</h3>
+                      <div className="TW-CultureCosmos-meta">
+                        <span>{pillar.tag}</span>
+                        <span className="TW-CultureCosmos-verified" aria-hidden="true">
+                          <svg viewBox="0 0 16 16" fill="currentColor" width="13" height="13">
+                            <path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm3.78 6.28-4.5 4.5a.75.75 0 0 1-1.06 0l-2-2a.75.75 0 1 1 1.06-1.06l1.47 1.47 3.97-3.97a.75.75 0 1 1 1.06 1.06z" />
+                          </svg>
+                        </span>
+                      </div>
+                      <p className="TW-CultureCosmos-desc">{pillar.description}</p>
+                      <span className="TW-CultureCosmos-pill">
+                        {offset === 0 ? 'Core Commitment' : 'View Commitment'}
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <div className="TW-CultureCosmos-nav">
+              <button
+                type="button"
+                className="TW-CultureCosmos-navBtn"
+                onClick={() =>
+                  setActiveCulturePillarIndex((prev) =>
+                    prev <= 0 ? EMPLOYEE_CENTRIC_CULTURE.length - 1 : prev - 1
+                  )
+                }
+                aria-label="Previous employee-centric commitment"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" width="18" height="18">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="TW-CultureCosmos-navBtn"
+                onClick={() =>
+                  setActiveCulturePillarIndex((prev) =>
+                    prev >= EMPLOYEE_CENTRIC_CULTURE.length - 1 ? 0 : prev + 1
+                  )
+                }
+                aria-label="Next employee-centric commitment"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" width="18" height="18">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </section>

@@ -120,6 +120,12 @@ describe('LifeAtThinkwires Component (Comprehensive Culture & Experience Tests)'
       screen.getByRole('heading', { name: /How Thinkwires Creates an Employee-Centric Culture/i })
     ).toBeInTheDocument();
     expect(screen.getByText('Encourage Diverse Perspectives')).toBeInTheDocument();
+    expect(container.querySelectorAll('.TW-CultureCosmos-card').length).toBe(4);
+    const nextPillarBtn = screen.getByRole('button', { name: /Next employee-centric commitment/i });
+    fireEvent.click(nextPillarBtn);
+    expect(container.querySelectorAll('.TW-CultureCosmos-card')[2]).toHaveClass(
+      'TW-CultureCosmos-card--center'
+    );
     expect(screen.getByRole('heading', { name: /Employee Testimonials/i })).toBeInTheDocument();
     expect(container.querySelector('.TW-BenefitsTestimonials-track--left')).toBeInTheDocument();
     expect(container.querySelector('.TW-BenefitsTestimonials-track--right')).toBeInTheDocument();
