@@ -36118,7 +36118,7 @@ body {
 .TW-WorkplaceDeck-track {
   position: relative;
   width: 100%;
-  max-width: 1080px;
+  max-width: 1240px;
   height: 500px;
   display: flex;
   align-items: center;
@@ -36127,7 +36127,7 @@ body {
 
 .TW-WorkplaceDeck-card {
   position: absolute;
-  width: 480px;
+  width: 600px;
   height: 470px;
   border-radius: 32px;
   overflow: hidden;
@@ -36150,14 +36150,14 @@ body {
 
 .TW-WorkplaceDeck-card--left {
   z-index: 1;
-  transform: translateX(-290px) scale(0.82);
+  transform: translateX(-340px) scale(0.82);
   opacity: 0.92;
   filter: brightness(0.85);
 }
 
 .TW-WorkplaceDeck-card--right {
   z-index: 1;
-  transform: translateX(290px) scale(0.82);
+  transform: translateX(340px) scale(0.82);
   opacity: 0.92;
   filter: brightness(0.85);
 }
@@ -36320,23 +36320,37 @@ body {
   background: #ffffff;
 }
 
+@media (max-width: 1024px) {
+  .TW-WorkplaceDeck-card {
+    width: min(520px, 86vw);
+  }
+
+  .TW-WorkplaceDeck-card--left {
+    transform: translateX(-200px) scale(0.82);
+  }
+
+  .TW-WorkplaceDeck-card--right {
+    transform: translateX(200px) scale(0.82);
+  }
+}
+
 @media (max-width: 768px) {
   .TW-WorkplaceDeck-track {
     height: 460px;
   }
 
   .TW-WorkplaceDeck-card {
-    width: 310px;
+    width: min(350px, 88vw);
     height: 440px;
     border-radius: 26px;
   }
 
   .TW-WorkplaceDeck-card--left {
-    transform: translateX(-95px) scale(0.8);
+    transform: translateX(-85px) scale(0.8);
   }
 
   .TW-WorkplaceDeck-card--right {
-    transform: translateX(95px) scale(0.8);
+    transform: translateX(85px) scale(0.8);
   }
 }
 
