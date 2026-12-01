@@ -121,8 +121,8 @@ describe('LifeAtThinkwires Component (Comprehensive Culture & Experience Tests)'
     ).toBeInTheDocument();
     expect(screen.getByText('Encourage Diverse Perspectives')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Employee Testimonials/i })).toBeInTheDocument();
-    expect(container.querySelector('.TW-BenefitsTestimonials-track--up')).toBeInTheDocument();
-    expect(container.querySelector('.TW-BenefitsTestimonials-track--down')).toBeInTheDocument();
+    expect(container.querySelector('.TW-BenefitsTestimonials-track--left')).toBeInTheDocument();
+    expect(container.querySelector('.TW-BenefitsTestimonials-track--right')).toBeInTheDocument();
     expect(screen.getAllByText('Sanjana Choudry').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Vishal Kumar').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Manju Sinha').length).toBeGreaterThan(0);

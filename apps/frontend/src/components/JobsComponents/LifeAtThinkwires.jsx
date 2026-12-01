@@ -493,25 +493,28 @@ const LifeAtThinkwires = () => {
           <div className="TW-BenefitsTestimonials-marquee">
             {[
               {
-                key: 'up',
-                direction: 'up',
-                items: EMPLOYEE_TESTIMONIALS.filter((_, idx) => idx % 2 === 0),
+                key: 'left',
+                direction: 'left',
+                items: EMPLOYEE_TESTIMONIALS,
               },
               {
-                key: 'down',
-                direction: 'down',
-                items: EMPLOYEE_TESTIMONIALS.filter((_, idx) => idx % 2 === 1),
+                key: 'right',
+                direction: 'right',
+                items: [
+                  ...EMPLOYEE_TESTIMONIALS.slice(2),
+                  ...EMPLOYEE_TESTIMONIALS.slice(0, 2),
+                ],
               },
-            ].map((col) => (
-              <div key={col.key} className="TW-BenefitsTestimonials-col">
+            ].map((row) => (
+              <div key={row.key} className="TW-BenefitsTestimonials-row">
                 <div
-                  className={`TW-BenefitsTestimonials-track TW-BenefitsTestimonials-track--${col.direction}`}
+                  className={`TW-BenefitsTestimonials-track TW-BenefitsTestimonials-track--${row.direction}`}
                 >
-                  {[...col.items, ...col.items].map((item, idx) => {
-                    const isDuplicate = idx >= col.items.length;
+                  {[...row.items, ...row.items].map((item, idx) => {
+                    const isDuplicate = idx >= row.items.length;
                     return (
                       <blockquote
-                        key={`${item.id}-${idx}`}
+                        key={`${row.key}-${item.id}-${idx}`}
                         className="TW-BenefitsTestimonial-card"
                         aria-hidden={isDuplicate ? 'true' : undefined}
                       >

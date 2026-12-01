@@ -36498,89 +36498,94 @@ body {
 }
 
 .TW-BenefitsTestimonials-marquee {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem;
-  height: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(
-    to bottom,
+    to right,
     transparent 0%,
-    #000000 10%,
-    #000000 90%,
+    #000000 6%,
+    #000000 94%,
     transparent 100%
   );
   mask-image: linear-gradient(
-    to bottom,
+    to right,
     transparent 0%,
-    #000000 10%,
-    #000000 90%,
+    #000000 6%,
+    #000000 94%,
     transparent 100%
   );
 }
 
-.TW-BenefitsTestimonials-col {
-  height: 100%;
+.TW-BenefitsTestimonials-row {
+  width: 100%;
   overflow: hidden;
+  padding: 0.4rem 0;
 }
 
 .TW-BenefitsTestimonials-track {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: stretch;
+  width: max-content;
   gap: 1.5rem;
-  padding-bottom: 1.5rem;
+  padding-right: 1.5rem;
   will-change: transform;
 }
 
-.TW-BenefitsTestimonials-track--up {
-  animation: twTestimonialsScrollUp 22s linear infinite;
+.TW-BenefitsTestimonials-track--left {
+  animation: twTestimonialsScrollLeft 34s linear infinite;
 }
 
-.TW-BenefitsTestimonials-track--down {
-  animation: twTestimonialsScrollDown 22s linear infinite;
+.TW-BenefitsTestimonials-track--right {
+  animation: twTestimonialsScrollRight 34s linear infinite;
 }
 
-.TW-BenefitsTestimonials-col:hover .TW-BenefitsTestimonials-track,
-.TW-BenefitsTestimonials-col:focus-within .TW-BenefitsTestimonials-track {
+.TW-BenefitsTestimonials-row:hover .TW-BenefitsTestimonials-track,
+.TW-BenefitsTestimonials-row:focus-within .TW-BenefitsTestimonials-track {
   animation-play-state: paused;
 }
 
-@keyframes twTestimonialsScrollUp {
+@keyframes twTestimonialsScrollLeft {
   0% {
-    transform: translateY(0);
+    transform: translateX(0);
   }
   100% {
-    transform: translateY(-50%);
+    transform: translateX(-50%);
   }
 }
 
-@keyframes twTestimonialsScrollDown {
+@keyframes twTestimonialsScrollRight {
   0% {
-    transform: translateY(-50%);
+    transform: translateX(-50%);
   }
   100% {
-    transform: translateY(0);
+    transform: translateX(0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .TW-BenefitsTestimonials-marquee {
-    height: auto;
     -webkit-mask-image: none;
     mask-image: none;
   }
 
   .TW-BenefitsTestimonials-track {
     animation: none;
-    padding-bottom: 0;
+    flex-wrap: wrap;
+    width: 100%;
+    padding-right: 0;
   }
 
-  .TW-BenefitsTestimonials-col [aria-hidden='true'] {
+  .TW-BenefitsTestimonials-row [aria-hidden='true'] {
     display: none;
   }
 }
 
 .TW-BenefitsTestimonial-card {
+  flex: 0 0 460px;
+  width: 460px;
   margin: 0;
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -36651,34 +36656,18 @@ body {
 }
 
 @media (max-width: 768px) {
-  .TW-BenefitsCulture-grid,
-  .TW-BenefitsTestimonials-marquee {
+  .TW-BenefitsCulture-grid {
     grid-template-columns: 1fr;
   }
 
   .TW-BenefitsTestimonials-marquee {
-    height: auto;
-    gap: 1.5rem;
-    -webkit-mask-image: none;
-    mask-image: none;
+    gap: 1.25rem;
   }
 
-  .TW-BenefitsTestimonials-col {
-    height: 360px;
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      #000000 10%,
-      #000000 90%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      #000000 10%,
-      #000000 90%,
-      transparent 100%
-    );
+  .TW-BenefitsTestimonial-card {
+    flex: 0 0 310px;
+    width: 310px;
+    padding: 1.75rem 1.5rem;
   }
 }
 
