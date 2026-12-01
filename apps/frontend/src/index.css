@@ -34748,6 +34748,36 @@ body {
   margin: 0 auto 3.5rem;
 }
 
+.TW-LifePage-root .TW-SectionHeader {
+  max-width: 1180px;
+}
+
+.TW-LifePage-root .TW-SectionSubtitle {
+  max-width: 740px;
+  margin: 0 auto;
+}
+
+@media (min-width: 1024px) {
+  .TW-LifePage-root .TW-SectionTitle:not(.TW-GalleryNoir-heading) {
+    font-size: clamp(1.5rem, 2.5vw, 2.3rem);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1101px) {
+  .TW-LifePage-root .TW-GalleryNoir-heading {
+    font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 900px) {
+  .TW-LifePage-root .TW-ClosingCTA-title {
+    font-size: clamp(1.85rem, 3.2vw, 2.85rem);
+    white-space: nowrap;
+  }
+}
+
 .TW-SectionPill {
   display: inline-block;
   font-size: 0.72rem;
