@@ -490,23 +490,49 @@ const LifeAtThinkwires = () => {
             </p>
           </div>
 
-          <div className="TW-BenefitsTestimonials-grid">
-            {EMPLOYEE_TESTIMONIALS.map((item) => (
-              <blockquote key={item.id} className="TW-BenefitsTestimonial-card">
-                <div className="TW-BenefitsTestimonial-quoteMark" aria-hidden="true">
-                  &ldquo;
+          <div className="TW-BenefitsTestimonials-marquee">
+            {[
+              {
+                key: 'up',
+                direction: 'up',
+                items: EMPLOYEE_TESTIMONIALS.filter((_, idx) => idx % 2 === 0),
+              },
+              {
+                key: 'down',
+                direction: 'down',
+                items: EMPLOYEE_TESTIMONIALS.filter((_, idx) => idx % 2 === 1),
+              },
+            ].map((col) => (
+              <div key={col.key} className="TW-BenefitsTestimonials-col">
+                <div
+                  className={`TW-BenefitsTestimonials-track TW-BenefitsTestimonials-track--${col.direction}`}
+                >
+                  {[...col.items, ...col.items].map((item, idx) => {
+                    const isDuplicate = idx >= col.items.length;
+                    return (
+                      <blockquote
+                        key={`${item.id}-${idx}`}
+                        className="TW-BenefitsTestimonial-card"
+                        aria-hidden={isDuplicate ? 'true' : undefined}
+                      >
+                        <div className="TW-BenefitsTestimonial-quoteMark" aria-hidden="true">
+                          &ldquo;
+                        </div>
+                        <p className="TW-BenefitsTestimonial-quote">{item.quote}</p>
+                        <footer className="TW-BenefitsTestimonial-author">
+                          <div className="TW-BenefitsTestimonial-avatar" aria-hidden="true">
+                            {item.initials}
+                          </div>
+                          <div>
+                            <div className="TW-BenefitsTestimonial-name">{item.name}</div>
+                            <div className="TW-BenefitsTestimonial-role">{item.role}</div>
+                          </div>
+                        </footer>
+                      </blockquote>
+                    );
+                  })}
                 </div>
-                <p className="TW-BenefitsTestimonial-quote">{item.quote}</p>
-                <footer className="TW-BenefitsTestimonial-author">
-                  <div className="TW-BenefitsTestimonial-avatar" aria-hidden="true">
-                    {item.initials}
-                  </div>
-                  <div>
-                    <div className="TW-BenefitsTestimonial-name">{item.name}</div>
-                    <div className="TW-BenefitsTestimonial-role">{item.role}</div>
-                  </div>
-                </footer>
-              </blockquote>
+              </div>
             ))}
           </div>
         </div>

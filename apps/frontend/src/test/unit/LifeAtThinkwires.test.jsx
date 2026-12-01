@@ -121,10 +121,12 @@ describe('LifeAtThinkwires Component (Comprehensive Culture & Experience Tests)'
     ).toBeInTheDocument();
     expect(screen.getByText('Encourage Diverse Perspectives')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Employee Testimonials/i })).toBeInTheDocument();
-    expect(screen.getByText('Sanjana Choudry')).toBeInTheDocument();
-    expect(screen.getByText('Vishal Kumar')).toBeInTheDocument();
-    expect(screen.getByText('Manju Sinha')).toBeInTheDocument();
-    expect(screen.getByText('Amit Choudhary')).toBeInTheDocument();
+    expect(container.querySelector('.TW-BenefitsTestimonials-track--up')).toBeInTheDocument();
+    expect(container.querySelector('.TW-BenefitsTestimonials-track--down')).toBeInTheDocument();
+    expect(screen.getAllByText('Sanjana Choudry').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Vishal Kumar').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Manju Sinha').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Amit Choudhary').length).toBeGreaterThan(0);
 
     // Gallery has no "See the Stories" button
     expect(screen.queryByRole('button', { name: /See the Stories/i })).toBeNull();
