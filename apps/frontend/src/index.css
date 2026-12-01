@@ -35311,7 +35311,7 @@ body {
 .TW-CultureCoverflow-wrapper {
   position: relative;
   width: 100%;
-  max-width: 1160px;
+  max-width: 1280px;
   margin: 2rem auto 0;
   min-height: 580px;
   display: flex;
@@ -35332,11 +35332,11 @@ body {
 /* Individual Coverflow Card (Solid 100% Opaque White Surface) */
 .TW-CultureDeck-card {
   position: absolute;
-  width: 320px;
+  width: 430px;
   background: #ffffff !important;
   color: #0f172a;
   border-radius: 26px;
-  padding: 14px;
+  padding: 18px;
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
   cursor: pointer;
   transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.5s ease, filter 0.5s ease;
@@ -35357,7 +35357,7 @@ body {
 }
 
 .TW-CultureDeck-card[data-diff="-1"] {
-  transform: translateX(-205px) scale(0.91);
+  transform: translateX(-260px) scale(0.91);
   z-index: 7;
   opacity: 1 !important;
   filter: brightness(0.93);
@@ -35365,7 +35365,7 @@ body {
 }
 
 .TW-CultureDeck-card[data-diff="1"] {
-  transform: translateX(205px) scale(0.91);
+  transform: translateX(260px) scale(0.91);
   z-index: 7;
   opacity: 1 !important;
   filter: brightness(0.93);
@@ -35373,7 +35373,7 @@ body {
 }
 
 .TW-CultureDeck-card[data-diff="-2"] {
-  transform: translateX(-375px) scale(0.79);
+  transform: translateX(-475px) scale(0.79);
   z-index: 4;
   opacity: 1 !important;
   filter: brightness(0.85);
@@ -35381,7 +35381,7 @@ body {
 }
 
 .TW-CultureDeck-card[data-diff="2"] {
-  transform: translateX(375px) scale(0.79);
+  transform: translateX(475px) scale(0.79);
   z-index: 4;
   opacity: 1 !important;
   filter: brightness(0.85);
@@ -35587,21 +35587,24 @@ body {
   .TW-CultureCoverflow-track {
     perspective: 800px;
   }
+  .TW-CultureDeck-card {
+    width: 380px;
+  }
   .TW-CultureDeck-card[data-diff="-1"] {
-    transform: translateX(-120px) scale(0.88);
+    transform: translateX(-150px) scale(0.88);
     opacity: 1 !important;
   }
   .TW-CultureDeck-card[data-diff="1"] {
-    transform: translateX(120px) scale(0.88);
+    transform: translateX(150px) scale(0.88);
     opacity: 1 !important;
   }
   .TW-CultureDeck-card[data-diff="-2"] {
-    transform: translateX(-210px) scale(0.74);
+    transform: translateX(-260px) scale(0.74);
     opacity: 1 !important;
     filter: brightness(0.8);
   }
   .TW-CultureDeck-card[data-diff="2"] {
-    transform: translateX(210px) scale(0.74);
+    transform: translateX(260px) scale(0.74);
     opacity: 1 !important;
     filter: brightness(0.8);
   }
@@ -35612,7 +35615,7 @@ body {
     display: none;
   }
   .TW-CultureDeck-card {
-    width: 290px;
+    width: min(340px, 86vw);
   }
   .TW-CultureDeck-card[data-diff="-1"] {
     transform: translateX(-70px) scale(0.86);
