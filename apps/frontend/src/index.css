@@ -34748,6 +34748,14 @@ body {
   margin: 0 auto 3.5rem;
 }
 
+.TW-SectionHeader.text-center,
+.TW-LifePage-root .TW-SectionHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
 .TW-LifePage-root .TW-SectionHeader {
   max-width: 1180px;
 }
@@ -34755,6 +34763,7 @@ body {
 .TW-LifePage-root .TW-SectionSubtitle {
   max-width: 740px;
   margin: 0 auto;
+  text-align: center;
 }
 
 @media (min-width: 1024px) {
