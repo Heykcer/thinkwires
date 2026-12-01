@@ -37221,7 +37221,9 @@ body {
   max-width: 860px;
   width: 100%;
   max-height: 90vh;
-  overflow-y: auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   position: relative;
   box-shadow: 0 35px 80px rgba(0, 0, 0, 0.6);
   animation: TW-Life-scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -37231,6 +37233,7 @@ body {
   background: #f1f5f9;
   border-color: #e2e8f0;
   color: #0b132b;
+  z-index: 5;
 }
 
 .TW-MemberModal-content .TW-Modal-closeBtn:hover {
@@ -37239,14 +37242,36 @@ body {
 
 .TW-MemberModal-grid {
   display: grid;
-  grid-template-columns: 320px 1fr;
-  min-height: 480px;
+  grid-template-columns: 300px 1fr;
+  min-height: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.TW-MemberModal-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.TW-MemberModal-grid::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 14px 0;
+}
+
+.TW-MemberModal-grid::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.TW-MemberModal-grid::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 .TW-MemberModal-leftCol {
   background: #f8fafc;
   border-right: 1px solid #e2e8f0;
-  padding: 2.5rem 2rem;
+  padding: 2rem 1.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -37254,12 +37279,12 @@ body {
 }
 
 .TW-MemberModal-photoWrapper {
-  width: 200px;
-  height: 200px;
+  width: 180px;
+  height: 180px;
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 15px 35px -5px rgba(15, 23, 42, 0.15);
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   background: #0f172a;
 }
 
@@ -37314,7 +37339,7 @@ body {
 }
 
 .TW-MemberModal-rightCol {
-  padding: 3rem 2.5rem;
+  padding: 2.25rem 2.25rem;
   display: flex;
   flex-direction: column;
 }
@@ -37327,27 +37352,27 @@ body {
   background: rgba(21, 81, 209, 0.08);
   padding: 0.35rem 0.85rem;
   border-radius: 9999px;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.65rem;
   text-transform: uppercase;
 }
 
 .TW-MemberModal-name {
-  font-size: 2rem;
+  font-size: 1.85rem;
   font-weight: 850;
   color: #0b132b;
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.3rem;
   line-height: 1.2;
 }
 
 .TW-MemberModal-designation {
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 650;
   color: #1551d1;
-  margin: 0 0 2rem;
+  margin: 0 0 1.35rem;
 }
 
 .TW-MemberModal-section {
-  margin-bottom: 2rem;
+  margin-bottom: 1.35rem;
 }
 
 .TW-MemberModal-secTitle {
