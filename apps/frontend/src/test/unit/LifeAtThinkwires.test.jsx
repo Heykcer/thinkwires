@@ -112,8 +112,22 @@ describe('LifeAtThinkwires Component (Comprehensive Culture & Experience Tests)'
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('renders Our Culture in Action and Employee Experience sections', () => {
-    renderWithProviders(<LifeAtThinkwires />);
+  it('renders Employee-Centric Culture, Testimonials, Our Culture in Action, and Workplace 3-Card Showcase without Career Blogs', () => {
+    const { container } = renderWithProviders(<LifeAtThinkwires />);
+
+    // Employee-Centric Culture & Testimonials (after Meet Our Team)
+    expect(
+      screen.getByRole('heading', { name: /How Thinkwires Creates an Employee-Centric Culture/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Encourage Diverse Perspectives')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Employee Testimonials/i })).toBeInTheDocument();
+    expect(screen.getByText('Sanjana Choudry')).toBeInTheDocument();
+    expect(screen.getByText('Vishal Kumar')).toBeInTheDocument();
+    expect(screen.getByText('Manju Sinha')).toBeInTheDocument();
+    expect(screen.getByText('Amit Choudhary')).toBeInTheDocument();
+
+    // Gallery has no "See the Stories" button
+    expect(screen.queryByRole('button', { name: /See the Stories/i })).toBeNull();
 
     // Culture Themes
     expect(screen.getByRole('heading', { name: /Our Culture in Action/i })).toBeInTheDocument();
@@ -123,44 +137,17 @@ describe('LifeAtThinkwires Component (Comprehensive Culture & Experience Tests)'
     expect(screen.getByText('Global Perspectives')).toBeInTheDocument();
     expect(screen.getByText('Community & CSR')).toBeInTheDocument();
 
-    // Workplace Environment / Experience
+    // Workplace Environment 3-Card Showcase
     expect(
       screen.getByRole('heading', { name: /Designed for Growth, Autonomy & Purpose/i })
     ).toBeInTheDocument();
-    expect(screen.getByText('Collaborative Working Environment')).toBeInTheDocument();
-    expect(screen.getByText('Technical Exposure & Modern Tooling')).toBeInTheDocument();
-    expect(screen.getByText('Continuous Learning & Career Mobility')).toBeInTheDocument();
-  });
+    const workplaceCards = container.querySelectorAll('.TW-WorkplaceDeck-card');
+    expect(workplaceCards.length).toBe(3);
+    fireEvent.click(workplaceCards[0]);
+    expect(workplaceCards[0]).toHaveClass('TW-WorkplaceDeck-card--center');
 
-  it('renders Career Blogs & Tips section with accurate articles from the old website', () => {
-    renderWithProviders(<LifeAtThinkwires />);
-
-    expect(screen.getByRole('heading', { name: /Career Blogs & Insights/i })).toBeInTheDocument();
-
-    // 1. Wellness article
-    expect(
-      screen.getByText(/Supporting Employee Wellness and Work-Life Balance in Distributed Teams/i)
-    ).toBeInTheDocument();
-
-    // 2. Campus drive article
-    expect(
-      screen.getByText(/From Classroom to Career: Empowering 250\+ Next-Gen Tech Graduates/i)
-    ).toBeInTheDocument();
-
-    // 3. CSR article
-    expect(
-      screen.getByText(/CSR & Environmental Sustainability: Our Roadmap to 1,000 Planted Trees/i)
-    ).toBeInTheDocument();
-
-    // 4. Interview advice article
-    expect(
-      screen.getByText(/Mastering Technical Architecture Reviews: Career Tips for Cloud & DevOps Engineers/i)
-    ).toBeInTheDocument();
-
-    // Link to all articles
-    const viewAllBtn = screen.getByRole('link', { name: /View All Articles/i });
-    expect(viewAllBtn).toBeInTheDocument();
-    expect(viewAllBtn).toHaveAttribute('href', '/blog');
+    // Career Blogs & Insights removed
+    expect(screen.queryByRole('heading', { name: /Career Blogs & Insights/i })).toBeNull();
   });
 
   it('renders Photo Gallery with Lightbox modal and navigation controls', () => {

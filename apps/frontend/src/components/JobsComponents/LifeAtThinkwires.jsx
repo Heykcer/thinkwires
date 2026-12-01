@@ -5,7 +5,8 @@ import {
   TEAM_MEMBERS,
   CULTURE_THEMES,
   EMPLOYEE_EXPERIENCE_ITEMS,
-  CAREER_BLOGS,
+  EMPLOYEE_CENTRIC_CULTURE,
+  EMPLOYEE_TESTIMONIALS,
   GALLERY_ITEMS,
 } from '../../data/teamData';
 
@@ -26,6 +27,9 @@ const LifeAtThinkwires = () => {
 
   // Culture 3D Coverflow active index (from Reference Image 2, 0 to 4, default 2)
   const [activeCultureIndex, setActiveCultureIndex] = useState(2);
+
+  // Workplace Environment 3-card overlapping deck active index (0 to 2, default 1)
+  const [activeWorkplaceIndex, setActiveWorkplaceIndex] = useState(1);
 
   const handleCulturePrev = useCallback(() => {
     setActiveCultureIndex((prev) => (prev <= 0 ? CULTURE_THEMES.length - 1 : prev - 1));
@@ -448,6 +452,67 @@ const LifeAtThinkwires = () => {
       </section>
 
       {/* ===================================================================
+          2B. EMPLOYEE-CENTRIC CULTURE & TESTIMONIALS
+          =================================================================== */}
+      <section className="TW-BenefitsCulture-section TW-reveal">
+        <div className="TW-Life-container">
+          <div className="TW-SectionHeader text-center">
+            <span className="TW-SectionPill">PEOPLE-FIRST PHILOSOPHY</span>
+            <h2 className="TW-SectionTitle">
+              How Thinkwires Creates an Employee-Centric Culture
+            </h2>
+            <p className="TW-SectionSubtitle">
+              Four core commitments that guide how we communicate, invest in growth,
+              recognize achievements, and act on feedback.
+            </p>
+          </div>
+
+          <div className="TW-BenefitsCulture-grid">
+            {EMPLOYEE_CENTRIC_CULTURE.map((pillar) => (
+              <article key={pillar.id} className="TW-BenefitsCulture-card">
+                <div className="TW-BenefitsCulture-num">{pillar.number}</div>
+                <h3 className="TW-BenefitsCulture-title">{pillar.title}</h3>
+                <p className="TW-BenefitsCulture-desc">{pillar.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="TW-BenefitsTestimonials-section TW-reveal">
+        <div className="TW-Life-container">
+          <div className="TW-SectionHeader text-center">
+            <span className="TW-SectionPill">VOICES OF THINKWIRES</span>
+            <h2 className="TW-SectionTitle">Employee Testimonials</h2>
+            <p className="TW-SectionSubtitle">
+              Hear directly from our consultants, account managers, and HR specialists about
+              their growth and day-to-day experience at Thinkwires.
+            </p>
+          </div>
+
+          <div className="TW-BenefitsTestimonials-grid">
+            {EMPLOYEE_TESTIMONIALS.map((item) => (
+              <blockquote key={item.id} className="TW-BenefitsTestimonial-card">
+                <div className="TW-BenefitsTestimonial-quoteMark" aria-hidden="true">
+                  &ldquo;
+                </div>
+                <p className="TW-BenefitsTestimonial-quote">{item.quote}</p>
+                <footer className="TW-BenefitsTestimonial-author">
+                  <div className="TW-BenefitsTestimonial-avatar" aria-hidden="true">
+                    {item.initials}
+                  </div>
+                  <div>
+                    <div className="TW-BenefitsTestimonial-name">{item.name}</div>
+                    <div className="TW-BenefitsTestimonial-role">{item.role}</div>
+                  </div>
+                </footer>
+              </blockquote>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================
           3. LIFE IN PICTURES: Noir-Style Staggered Editorial Gallery (Reference)
           =================================================================== */}
       <section id="life-gallery" className="TW-GallerySection-root TW-reveal">
@@ -495,14 +560,6 @@ const LifeAtThinkwires = () => {
                   <p className="TW-GalleryNoir-subtext">
                     Timeless frames and authentic moments that speak without words.
                   </p>
-                  <button
-                    type="button"
-                    className="TW-GalleryNoir-seeStoriesBtn"
-                    onClick={() => setActiveGalleryIndex(0)}
-                    aria-label="See the Stories in fullscreen lightbox"
-                  >
-                    See the Stories
-                  </button>
                 </div>
 
                 {filteredGalleryItems[0] && (
@@ -963,7 +1020,7 @@ const LifeAtThinkwires = () => {
       </section>
 
       {/* ===================================================================
-          5. EMPLOYEE EXPERIENCE: Alternating Visual Narrative
+          5. THE WORKPLACE ENVIRONMENT: 3-Card Layered Showcase (Pinterest Style)
           =================================================================== */}
       <section className="TW-ExperienceSection-root TW-reveal">
         <div className="TW-Life-container">
@@ -976,119 +1033,82 @@ const LifeAtThinkwires = () => {
             </p>
           </div>
 
-          <div className="TW-ExpTimeline-container">
-            {EMPLOYEE_EXPERIENCE_ITEMS.map((item) => (
-              <div
-                key={item.id}
-                className={`TW-ExpItem-row ${item.reverse ? 'TW-ExpItem-row--reverse' : ''}`}
-              >
-                {/* Visual Media Column */}
-                <div className="TW-ExpItem-mediaCol">
-                  <div className="TW-ExpItem-imgFrame">
+          <div className="TW-WorkplaceDeck-stage" aria-label="Workplace environment showcase">
+            <div className="TW-WorkplaceDeck-track">
+              {EMPLOYEE_EXPERIENCE_ITEMS.map((item, idx) => {
+                const count = EMPLOYEE_EXPERIENCE_ITEMS.length;
+                let offset = idx - activeWorkplaceIndex;
+                if (offset > Math.floor(count / 2)) offset -= count;
+                if (offset < -Math.floor(count / 2)) offset += count;
+                const posClass =
+                  offset === 0
+                    ? 'TW-WorkplaceDeck-card--center'
+                    : offset < 0
+                      ? 'TW-WorkplaceDeck-card--left'
+                      : 'TW-WorkplaceDeck-card--right';
+                const isCenter = offset === 0;
+
+                return (
+                  <article
+                    key={item.id}
+                    className={`TW-WorkplaceDeck-card ${posClass}`}
+                    onClick={() => setActiveWorkplaceIndex(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setActiveWorkplaceIndex(idx);
+                      }
+                    }}
+                    tabIndex={0}
+                    role="button"
+                    aria-pressed={isCenter}
+                    aria-label={item.title}
+                  >
                     <img
                       src={item.image}
                       alt={item.title}
-                      className="TW-ExpItem-img"
+                      className="TW-WorkplaceDeck-bgImg"
                       loading="lazy"
                     />
-                    <div className="TW-ExpItem-statBadge">
-                      <span className="TW-ExpItem-statNumber">{item.stat}</span>
-                      <span className="TW-ExpItem-statLabel">{item.statLabel}</span>
+                    <div className="TW-WorkplaceDeck-gradient" aria-hidden="true" />
+
+                    <div className="TW-WorkplaceDeck-inner">
+                      <span className="TW-WorkplaceDeck-plus" aria-hidden="true">
+                        +
+                      </span>
+
+                      <div className="TW-WorkplaceDeck-centerBlock">
+                        <span className="TW-WorkplaceDeck-tag">{item.tag}</span>
+                        <h3 className="TW-WorkplaceDeck-title">{item.title}</h3>
+                      </div>
+
+                      <div className="TW-WorkplaceDeck-bottomBlock">
+                        <p className="TW-WorkplaceDeck-desc">{item.description}</p>
+                        <div className="TW-WorkplaceDeck-statPill">
+                          <strong>{item.stat}</strong> {item.statLabel}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-
-                {/* Text Description Column */}
-                <div className="TW-ExpItem-textCol">
-                  <span className="TW-ExpItem-tag">{item.tag}</span>
-                  <h3 className="TW-ExpItem-title">{item.title}</h3>
-                  <p className="TW-ExpItem-desc">{item.description}</p>
-
-                  <ul className="TW-ExpItem-bulletList">
-                    {item.bullets.map((bullet, idx) => (
-                      <li key={idx} className="TW-ExpItem-bullet">
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="#1551D1"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================
-          7. CAREER BLOGS & TIPS: Authentic Articles
-          =================================================================== */}
-      <section className="TW-CareerBlogs-root TW-reveal">
-        <div className="TW-Life-container">
-          <div className="TW-CareerBlogs-headerRow">
-            <div>
-              <span className="TW-SectionPill">KNOWLEDGE BASE &amp; TECH CULTURE</span>
-              <h2 className="TW-SectionTitle">Career Blogs &amp; Insights</h2>
-              <p className="TW-SectionSubtitle">
-                Discover technical insights, distributed work wellness, campus recruitment stories, and CSR updates directly from our engineers and leadership.
-              </p>
+                  </article>
+                );
+              })}
             </div>
-            <Link to="/blog" className="TW-CareerBlogs-allBtn">
-              <span>View All Articles</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
-            </Link>
-          </div>
 
-          <div className="TW-CareerBlogs-grid">
-            {CAREER_BLOGS.map((article) => (
-              <article key={article.id} className="TW-BlogCard-root">
-                <div className="TW-BlogCard-imgWrapper">
-                  <img
-                    src={article.image}
-                    alt={article.title}
-                    className="TW-BlogCard-img"
-                    loading="lazy"
-                  />
-                  <span className="TW-BlogCard-tag">{article.category}</span>
-                </div>
-
-                <div className="TW-BlogCard-body">
-                  <div className="TW-BlogCard-meta">
-                    <span>{article.date}</span>
-                    <span className="TW-BlogCard-dot">•</span>
-                    <span>{article.readTime}</span>
-                  </div>
-
-                  <h3 className="TW-BlogCard-title">
-                    <Link to={article.link}>{article.title}</Link>
-                  </h3>
-                  <p className="TW-BlogCard-snippet">{article.snippet}</p>
-
-                  <div className="TW-BlogCard-footer">
-                    <Link to={article.link} className="TW-BlogCard-readMore">
-                      <span>Read Story</span>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                        <polyline points="12 5 19 12 12 19" />
-                      </svg>
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
+            <div className="TW-WorkplaceDeck-dotsPill" role="tablist" aria-label="Workplace environment slides">
+              {EMPLOYEE_EXPERIENCE_ITEMS.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === activeWorkplaceIndex}
+                  aria-label={`Show ${item.title}`}
+                  className={`TW-WorkplaceDeck-dot ${
+                    idx === activeWorkplaceIndex ? 'is-active' : ''
+                  }`}
+                  onClick={() => setActiveWorkplaceIndex(idx)}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </section>

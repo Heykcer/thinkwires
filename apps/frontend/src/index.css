@@ -36091,6 +36091,215 @@ body {
   }
 }
 
+/* --------------------------------------------------------------------------
+   5D. WORKPLACE ENVIRONMENT: 3-Card Layered Showcase (Pinterest Reference)
+   -------------------------------------------------------------------------- */
+.TW-WorkplaceDeck-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+
+.TW-WorkplaceDeck-track {
+  position: relative;
+  width: 100%;
+  max-width: 920px;
+  height: 410px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.TW-WorkplaceDeck-card {
+  position: absolute;
+  width: 340px;
+  height: 390px;
+  border-radius: 32px;
+  overflow: hidden;
+  cursor: pointer;
+  outline: none;
+  background: #0f172a;
+  box-shadow: 0 24px 55px -15px rgba(11, 19, 43, 0.35);
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease,
+    filter 0.45s ease,
+    box-shadow 0.45s ease;
+}
+
+.TW-WorkplaceDeck-card--center {
+  z-index: 3;
+  transform: translateX(0) scale(1);
+  opacity: 1;
+}
+
+.TW-WorkplaceDeck-card--left {
+  z-index: 1;
+  transform: translateX(-250px) scale(0.82);
+  opacity: 0.92;
+  filter: brightness(0.85);
+}
+
+.TW-WorkplaceDeck-card--right {
+  z-index: 1;
+  transform: translateX(250px) scale(0.82);
+  opacity: 0.92;
+  filter: brightness(0.85);
+}
+
+.TW-WorkplaceDeck-card--left:hover,
+.TW-WorkplaceDeck-card--right:hover {
+  opacity: 1;
+  filter: brightness(0.98);
+}
+
+.TW-WorkplaceDeck-bgImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.TW-WorkplaceDeck-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 19, 43, 0.55) 0%,
+    rgba(15, 23, 42, 0.48) 45%,
+    rgba(21, 81, 209, 0.82) 100%
+  );
+  backdrop-filter: blur(2px);
+}
+
+.TW-WorkplaceDeck-card--left .TW-WorkplaceDeck-gradient,
+.TW-WorkplaceDeck-card--right .TW-WorkplaceDeck-gradient {
+  background: rgba(11, 19, 43, 0.62);
+  backdrop-filter: none;
+}
+
+.TW-WorkplaceDeck-inner {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 1.75rem 1.75rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  color: #ffffff;
+}
+
+.TW-WorkplaceDeck-plus {
+  font-size: 1.15rem;
+  font-weight: 400;
+  opacity: 0.85;
+  line-height: 1;
+}
+
+.TW-WorkplaceDeck-centerBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.TW-WorkplaceDeck-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #bfdbfe;
+}
+
+.TW-WorkplaceDeck-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+  margin: 0;
+}
+
+.TW-WorkplaceDeck-bottomBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  transition: opacity 0.3s ease;
+}
+
+.TW-WorkplaceDeck-card--left .TW-WorkplaceDeck-bottomBlock,
+.TW-WorkplaceDeck-card--right .TW-WorkplaceDeck-bottomBlock {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.TW-WorkplaceDeck-desc {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.92);
+  margin: 0;
+}
+
+.TW-WorkplaceDeck-statPill {
+  font-size: 0.76rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.TW-WorkplaceDeck-dotsPill {
+  margin-top: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 9999px;
+  background: #475569;
+}
+
+.TW-WorkplaceDeck-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.TW-WorkplaceDeck-dot.is-active {
+  width: 18px;
+  background: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .TW-WorkplaceDeck-track {
+    height: 360px;
+  }
+
+  .TW-WorkplaceDeck-card {
+    width: 270px;
+    height: 340px;
+    border-radius: 26px;
+  }
+
+  .TW-WorkplaceDeck-card--left {
+    transform: translateX(-110px) scale(0.8);
+  }
+
+  .TW-WorkplaceDeck-card--right {
+    transform: translateX(110px) scale(0.8);
+  }
+}
+
 .TW-BenefitCard-top {
   display: flex;
   justify-content: space-between;
