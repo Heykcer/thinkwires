@@ -143,6 +143,9 @@ describe('LifeAtThinkwires Component (Comprehensive Culture & Experience Tests)'
     ).toBeInTheDocument();
     const workplaceCards = container.querySelectorAll('.TW-WorkplaceDeck-card');
     expect(workplaceCards.length).toBe(3);
+    expect(
+      screen.getByText(/Flat decision-making structures with direct leadership accessibility/i)
+    ).toBeInTheDocument();
     fireEvent.click(workplaceCards[0]);
     expect(workplaceCards[0]).toHaveClass('TW-WorkplaceDeck-card--center');
 

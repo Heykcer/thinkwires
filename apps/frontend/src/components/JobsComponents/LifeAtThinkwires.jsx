@@ -1084,6 +1084,28 @@ const LifeAtThinkwires = () => {
 
                       <div className="TW-WorkplaceDeck-bottomBlock">
                         <p className="TW-WorkplaceDeck-desc">{item.description}</p>
+                        {item.bullets && item.bullets.length > 0 && (
+                          <ul className="TW-WorkplaceDeck-bullets">
+                            {item.bullets.map((bullet, bi) => (
+                              <li key={bi} className="TW-WorkplaceDeck-bulletItem">
+                                <svg
+                                  width="14"
+                                  height="14"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2.5"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                                <span>{bullet}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                         <div className="TW-WorkplaceDeck-statPill">
                           <strong>{item.stat}</strong> {item.statLabel}
                         </div>

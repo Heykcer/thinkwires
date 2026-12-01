@@ -36104,8 +36104,8 @@ body {
 .TW-WorkplaceDeck-track {
   position: relative;
   width: 100%;
-  max-width: 920px;
-  height: 410px;
+  max-width: 1080px;
+  height: 500px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -36113,8 +36113,8 @@ body {
 
 .TW-WorkplaceDeck-card {
   position: absolute;
-  width: 340px;
-  height: 390px;
+  width: 480px;
+  height: 470px;
   border-radius: 32px;
   overflow: hidden;
   cursor: pointer;
@@ -36136,14 +36136,14 @@ body {
 
 .TW-WorkplaceDeck-card--left {
   z-index: 1;
-  transform: translateX(-250px) scale(0.82);
+  transform: translateX(-290px) scale(0.82);
   opacity: 0.92;
   filter: brightness(0.85);
 }
 
 .TW-WorkplaceDeck-card--right {
   z-index: 1;
-  transform: translateX(250px) scale(0.82);
+  transform: translateX(290px) scale(0.82);
   opacity: 0.92;
   filter: brightness(0.85);
 }
@@ -36239,10 +36239,36 @@ body {
 }
 
 .TW-WorkplaceDeck-desc {
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(255, 255, 255, 0.94);
   margin: 0;
+}
+
+.TW-WorkplaceDeck-bullets {
+  list-style: none;
+  padding: 0;
+  margin: 0.15rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: left;
+  width: 100%;
+}
+
+.TW-WorkplaceDeck-bulletItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.TW-WorkplaceDeck-bulletItem svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #93c5fd;
 }
 
 .TW-WorkplaceDeck-statPill {
@@ -36282,21 +36308,21 @@ body {
 
 @media (max-width: 768px) {
   .TW-WorkplaceDeck-track {
-    height: 360px;
+    height: 460px;
   }
 
   .TW-WorkplaceDeck-card {
-    width: 270px;
-    height: 340px;
+    width: 310px;
+    height: 440px;
     border-radius: 26px;
   }
 
   .TW-WorkplaceDeck-card--left {
-    transform: translateX(-110px) scale(0.8);
+    transform: translateX(-95px) scale(0.8);
   }
 
   .TW-WorkplaceDeck-card--right {
-    transform: translateX(110px) scale(0.8);
+    transform: translateX(95px) scale(0.8);
   }
 }
 
