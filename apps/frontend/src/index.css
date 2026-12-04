@@ -34748,6 +34748,45 @@ body {
   margin: 0 auto 3.5rem;
 }
 
+.TW-SectionHeader.text-center,
+.TW-LifePage-root .TW-SectionHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.TW-LifePage-root .TW-SectionHeader {
+  max-width: 1180px;
+}
+
+.TW-LifePage-root .TW-SectionSubtitle {
+  max-width: 740px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .TW-LifePage-root .TW-SectionTitle:not(.TW-GalleryNoir-heading) {
+    font-size: clamp(1.5rem, 2.5vw, 2.3rem);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1101px) {
+  .TW-LifePage-root .TW-GalleryNoir-heading {
+    font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 900px) {
+  .TW-LifePage-root .TW-ClosingCTA-title {
+    font-size: clamp(1.85rem, 3.2vw, 2.85rem);
+    white-space: nowrap;
+  }
+}
+
 .TW-SectionPill {
   display: inline-block;
   font-size: 0.72rem;
@@ -35311,7 +35350,7 @@ body {
 .TW-CultureCoverflow-wrapper {
   position: relative;
   width: 100%;
-  max-width: 1160px;
+  max-width: 1280px;
   margin: 2rem auto 0;
   min-height: 580px;
   display: flex;
@@ -35332,11 +35371,11 @@ body {
 /* Individual Coverflow Card (Solid 100% Opaque White Surface) */
 .TW-CultureDeck-card {
   position: absolute;
-  width: 320px;
+  width: 430px;
   background: #ffffff !important;
   color: #0f172a;
   border-radius: 26px;
-  padding: 14px;
+  padding: 18px;
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
   cursor: pointer;
   transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.5s ease, filter 0.5s ease;
@@ -35357,7 +35396,7 @@ body {
 }
 
 .TW-CultureDeck-card[data-diff="-1"] {
-  transform: translateX(-205px) scale(0.91);
+  transform: translateX(-260px) scale(0.91);
   z-index: 7;
   opacity: 1 !important;
   filter: brightness(0.93);
@@ -35365,7 +35404,7 @@ body {
 }
 
 .TW-CultureDeck-card[data-diff="1"] {
-  transform: translateX(205px) scale(0.91);
+  transform: translateX(260px) scale(0.91);
   z-index: 7;
   opacity: 1 !important;
   filter: brightness(0.93);
@@ -35373,7 +35412,7 @@ body {
 }
 
 .TW-CultureDeck-card[data-diff="-2"] {
-  transform: translateX(-375px) scale(0.79);
+  transform: translateX(-475px) scale(0.79);
   z-index: 4;
   opacity: 1 !important;
   filter: brightness(0.85);
@@ -35381,7 +35420,7 @@ body {
 }
 
 .TW-CultureDeck-card[data-diff="2"] {
-  transform: translateX(375px) scale(0.79);
+  transform: translateX(475px) scale(0.79);
   z-index: 4;
   opacity: 1 !important;
   filter: brightness(0.85);
@@ -35587,21 +35626,24 @@ body {
   .TW-CultureCoverflow-track {
     perspective: 800px;
   }
+  .TW-CultureDeck-card {
+    width: 380px;
+  }
   .TW-CultureDeck-card[data-diff="-1"] {
-    transform: translateX(-120px) scale(0.88);
+    transform: translateX(-150px) scale(0.88);
     opacity: 1 !important;
   }
   .TW-CultureDeck-card[data-diff="1"] {
-    transform: translateX(120px) scale(0.88);
+    transform: translateX(150px) scale(0.88);
     opacity: 1 !important;
   }
   .TW-CultureDeck-card[data-diff="-2"] {
-    transform: translateX(-210px) scale(0.74);
+    transform: translateX(-260px) scale(0.74);
     opacity: 1 !important;
     filter: brightness(0.8);
   }
   .TW-CultureDeck-card[data-diff="2"] {
-    transform: translateX(210px) scale(0.74);
+    transform: translateX(260px) scale(0.74);
     opacity: 1 !important;
     filter: brightness(0.8);
   }
@@ -35612,7 +35654,7 @@ body {
     display: none;
   }
   .TW-CultureDeck-card {
-    width: 290px;
+    width: min(340px, 86vw);
   }
   .TW-CultureDeck-card[data-diff="-1"] {
     transform: translateX(-70px) scale(0.86);
@@ -35636,6 +35678,20 @@ body {
 .TW-ExperienceSection-root {
   padding: 6rem 0;
   background: #ffffff;
+}
+
+.TW-ExperienceSection-root .TW-SectionHeader {
+  max-width: 980px;
+}
+
+.TW-ExperienceSection-root .TW-SectionTitle {
+  font-size: clamp(1.75rem, 3.1vw, 2.65rem);
+}
+
+@media (min-width: 900px) {
+  .TW-ExperienceSection-root .TW-SectionTitle {
+    white-space: nowrap;
+  }
 }
 
 .TW-ExpTimeline-container {
@@ -36091,6 +36147,255 @@ body {
   }
 }
 
+/* --------------------------------------------------------------------------
+   5D. WORKPLACE ENVIRONMENT: 3-Card Layered Showcase (Pinterest Reference)
+   -------------------------------------------------------------------------- */
+.TW-WorkplaceDeck-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+
+.TW-WorkplaceDeck-track {
+  position: relative;
+  width: 100%;
+  max-width: 1240px;
+  height: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.TW-WorkplaceDeck-card {
+  position: absolute;
+  width: 600px;
+  height: 470px;
+  border-radius: 32px;
+  overflow: hidden;
+  cursor: pointer;
+  outline: none;
+  background: #0f172a;
+  box-shadow: 0 24px 55px -15px rgba(11, 19, 43, 0.35);
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease,
+    filter 0.45s ease,
+    box-shadow 0.45s ease;
+}
+
+.TW-WorkplaceDeck-card--center {
+  z-index: 3;
+  transform: translateX(0) scale(1);
+  opacity: 1;
+}
+
+.TW-WorkplaceDeck-card--left {
+  z-index: 1;
+  transform: translateX(-340px) scale(0.82);
+  opacity: 0.92;
+  filter: brightness(0.85);
+}
+
+.TW-WorkplaceDeck-card--right {
+  z-index: 1;
+  transform: translateX(340px) scale(0.82);
+  opacity: 0.92;
+  filter: brightness(0.85);
+}
+
+.TW-WorkplaceDeck-card--left:hover,
+.TW-WorkplaceDeck-card--right:hover {
+  opacity: 1;
+  filter: brightness(0.98);
+}
+
+.TW-WorkplaceDeck-bgImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.TW-WorkplaceDeck-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 19, 43, 0.55) 0%,
+    rgba(15, 23, 42, 0.48) 45%,
+    rgba(21, 81, 209, 0.82) 100%
+  );
+  backdrop-filter: blur(2px);
+}
+
+.TW-WorkplaceDeck-card--left .TW-WorkplaceDeck-gradient,
+.TW-WorkplaceDeck-card--right .TW-WorkplaceDeck-gradient {
+  background: rgba(11, 19, 43, 0.62);
+  backdrop-filter: none;
+}
+
+.TW-WorkplaceDeck-inner {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 1.75rem 1.75rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  color: #ffffff;
+}
+
+.TW-WorkplaceDeck-plus {
+  font-size: 1.15rem;
+  font-weight: 400;
+  opacity: 0.85;
+  line-height: 1;
+}
+
+.TW-WorkplaceDeck-centerBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.TW-WorkplaceDeck-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #bfdbfe;
+}
+
+.TW-WorkplaceDeck-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+  margin: 0;
+}
+
+.TW-WorkplaceDeck-bottomBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  transition: opacity 0.3s ease;
+}
+
+.TW-WorkplaceDeck-card--left .TW-WorkplaceDeck-bottomBlock,
+.TW-WorkplaceDeck-card--right .TW-WorkplaceDeck-bottomBlock {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.TW-WorkplaceDeck-desc {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.94);
+  margin: 0;
+}
+
+.TW-WorkplaceDeck-bullets {
+  list-style: none;
+  padding: 0;
+  margin: 0.15rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: left;
+  width: 100%;
+}
+
+.TW-WorkplaceDeck-bulletItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.TW-WorkplaceDeck-bulletItem svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #93c5fd;
+}
+
+.TW-WorkplaceDeck-statPill {
+  font-size: 0.76rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.TW-WorkplaceDeck-dotsPill {
+  margin-top: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 9999px;
+  background: #475569;
+}
+
+.TW-WorkplaceDeck-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.TW-WorkplaceDeck-dot.is-active {
+  width: 18px;
+  background: #ffffff;
+}
+
+@media (max-width: 1024px) {
+  .TW-WorkplaceDeck-card {
+    width: min(520px, 86vw);
+  }
+
+  .TW-WorkplaceDeck-card--left {
+    transform: translateX(-200px) scale(0.82);
+  }
+
+  .TW-WorkplaceDeck-card--right {
+    transform: translateX(200px) scale(0.82);
+  }
+}
+
+@media (max-width: 768px) {
+  .TW-WorkplaceDeck-track {
+    height: 460px;
+  }
+
+  .TW-WorkplaceDeck-card {
+    width: min(350px, 88vw);
+    height: 440px;
+    border-radius: 26px;
+  }
+
+  .TW-WorkplaceDeck-card--left {
+    transform: translateX(-85px) scale(0.8);
+  }
+
+  .TW-WorkplaceDeck-card--right {
+    transform: translateX(85px) scale(0.8);
+  }
+}
+
 .TW-BenefitCard-top {
   display: flex;
   justify-content: space-between;
@@ -36187,59 +36492,262 @@ body {
 
 .TW-BenefitsCulture-section {
   padding: 6rem 0;
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
+  background: #0f1012;
+  color: #ffffff;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
 }
 
-.TW-BenefitsCulture-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem;
+.TW-BenefitsCulture-section .TW-SectionPill {
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(147, 197, 253, 0.25);
 }
 
-.TW-BenefitsCulture-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
-  padding: 2.25rem 2rem;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
-  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+.TW-BenefitsCulture-section .TW-SectionTitle {
+  color: #ffffff;
 }
 
-.TW-BenefitsCulture-card:hover {
-  transform: translateY(-4px);
-  border-color: #93c5fd;
-  box-shadow: 0 18px 35px -8px rgba(21, 81, 209, 0.12);
+.TW-BenefitsCulture-section .TW-SectionSubtitle {
+  color: #9ca3af;
 }
 
-.TW-BenefitsCulture-num {
-  display: inline-flex;
+.TW-CultureCosmos-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+
+.TW-CultureCosmos-track {
+  position: relative;
+  width: 100%;
+  max-width: 1260px;
+  height: 580px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: #eff6ff;
-  border: 1px solid #dbeafe;
-  color: #1551d1;
-  font-size: 0.85rem;
-  font-weight: 800;
-  margin-bottom: 1.15rem;
 }
 
-.TW-BenefitsCulture-title {
-  font-size: 1.25rem;
+.TW-CultureCosmos-card {
+  position: absolute;
+  width: 500px;
+  background: #181a1f;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 22px;
+  overflow: hidden;
+  cursor: pointer;
+  outline: none;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease,
+    filter 0.45s ease,
+    border-color 0.3s ease,
+    box-shadow 0.45s ease;
+}
+
+.TW-CultureCosmos-card--center {
+  z-index: 5;
+  transform: translateX(0) translateY(-12px) scale(1);
+  opacity: 1;
+  filter: brightness(1);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+  cursor: default;
+}
+
+.TW-CultureCosmos-card--left {
+  z-index: 3;
+  transform: translateX(-415px) scale(0.88);
+  opacity: 0.78;
+  filter: brightness(0.76);
+}
+
+.TW-CultureCosmos-card--right {
+  z-index: 3;
+  transform: translateX(415px) scale(0.88);
+  opacity: 0.78;
+  filter: brightness(0.76);
+}
+
+.TW-CultureCosmos-card--left:hover,
+.TW-CultureCosmos-card--right:hover {
+  opacity: 0.96;
+  filter: brightness(0.95);
+}
+
+.TW-CultureCosmos-card--back {
+  z-index: 1;
+  transform: translateX(0) scale(0.8);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.TW-CultureCosmos-media {
+  width: 100%;
+  height: 215px;
+  overflow: hidden;
+  background: #0a0b0d;
+  flex-shrink: 0;
+}
+
+.TW-CultureCosmos-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.TW-CultureCosmos-card--center:hover .TW-CultureCosmos-img {
+  transform: scale(1.03);
+}
+
+.TW-CultureCosmos-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  background: #23262e;
+  border: 3px solid #181a1f;
+  color: #ffffff;
+  font-size: 0.85rem;
   font-weight: 800;
-  color: #0b132b;
-  margin: 0 0 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: -24px auto 0;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.TW-CultureCosmos-body {
+  padding: 0.85rem 1.85rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 1;
+}
+
+.TW-CultureCosmos-title {
+  font-size: 1.2rem;
+  font-weight: 750;
+  color: #ffffff;
+  margin: 0 0 0.3rem;
   line-height: 1.3;
 }
 
-.TW-BenefitsCulture-desc {
-  font-size: 0.95rem;
-  color: #475569;
-  line-height: 1.7;
-  margin: 0;
+.TW-CultureCosmos-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #9ca3af;
+  margin-bottom: 0.9rem;
+}
+
+.TW-CultureCosmos-verified {
+  display: inline-flex;
+  align-items: center;
+  color: #6b7280;
+}
+
+.TW-CultureCosmos-desc {
+  font-size: 0.88rem;
+  line-height: 1.62;
+  color: #cbd5e1;
+  margin: 0 0 1.25rem;
+}
+
+.TW-CultureCosmos-pill {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.52rem 1.45rem;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.TW-CultureCosmos-card--center .TW-CultureCosmos-pill {
+  background: #ffffff;
+  color: #0f1012;
+}
+
+.TW-CultureCosmos-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.TW-CultureCosmos-navBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.TW-CultureCosmos-navBtn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+@media (max-width: 1024px) {
+  .TW-CultureCosmos-card {
+    width: min(460px, 86vw);
+  }
+
+  .TW-CultureCosmos-card--left {
+    transform: translateX(-240px) scale(0.86);
+  }
+
+  .TW-CultureCosmos-card--right {
+    transform: translateX(240px) scale(0.86);
+  }
+}
+
+@media (max-width: 768px) {
+  .TW-CultureCosmos-track {
+    height: 590px;
+  }
+
+  .TW-CultureCosmos-card {
+    width: min(340px, 88vw);
+  }
+
+  .TW-CultureCosmos-media {
+    height: 165px;
+  }
+
+  .TW-CultureCosmos-body {
+    padding: 0.75rem 1.25rem 1.35rem;
+  }
+
+  .TW-CultureCosmos-card--left {
+    transform: translateX(-80px) scale(0.82);
+  }
+
+  .TW-CultureCosmos-card--right {
+    transform: translateX(80px) scale(0.82);
+  }
 }
 
 .TW-BenefitsTestimonials-section {
@@ -36248,13 +36756,95 @@ body {
   border-top: 1px solid #e2e8f0;
 }
 
-.TW-BenefitsTestimonials-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem;
+.TW-BenefitsTestimonials-marquee {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000000 6%,
+    #000000 94%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000000 6%,
+    #000000 94%,
+    transparent 100%
+  );
+}
+
+.TW-BenefitsTestimonials-row {
+  width: 100%;
+  overflow: hidden;
+  padding: 0.4rem 0;
+}
+
+.TW-BenefitsTestimonials-track {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  width: max-content;
+  gap: 1.5rem;
+  padding-right: 1.5rem;
+  will-change: transform;
+}
+
+.TW-BenefitsTestimonials-track--left {
+  animation: twTestimonialsScrollLeft 34s linear infinite;
+}
+
+.TW-BenefitsTestimonials-track--right {
+  animation: twTestimonialsScrollRight 34s linear infinite;
+}
+
+.TW-BenefitsTestimonials-row:hover .TW-BenefitsTestimonials-track,
+.TW-BenefitsTestimonials-row:focus-within .TW-BenefitsTestimonials-track {
+  animation-play-state: paused;
+}
+
+@keyframes twTestimonialsScrollLeft {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes twTestimonialsScrollRight {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .TW-BenefitsTestimonials-marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .TW-BenefitsTestimonials-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    padding-right: 0;
+  }
+
+  .TW-BenefitsTestimonials-row [aria-hidden='true'] {
+    display: none;
+  }
 }
 
 .TW-BenefitsTestimonial-card {
+  flex: 0 0 460px;
+  width: 460px;
   margin: 0;
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -36325,9 +36915,18 @@ body {
 }
 
 @media (max-width: 768px) {
-  .TW-BenefitsCulture-grid,
-  .TW-BenefitsTestimonials-grid {
+  .TW-BenefitsCulture-grid {
     grid-template-columns: 1fr;
+  }
+
+  .TW-BenefitsTestimonials-marquee {
+    gap: 1.25rem;
+  }
+
+  .TW-BenefitsTestimonial-card {
+    flex: 0 0 310px;
+    width: 310px;
+    padding: 1.75rem 1.5rem;
   }
 }
 
@@ -36425,7 +37024,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 0 0.25rem 0.5rem 0;
+  padding: 0 0.25rem 0 0;
 }
 
 .TW-GalleryNoir-heading {
@@ -36441,7 +37040,7 @@ body {
   font-size: 0.92rem;
   color: #475569;
   line-height: 1.5;
-  margin: 0 0 1.25rem;
+  margin: 0;
 }
 
 .TW-GalleryNoir-seeStoriesBtn {
@@ -36532,7 +37131,8 @@ body {
 
 /* Specific Card Heights: perfectly calibrated so all 5 columns align to a razor-sharp bottom baseline */
 .TW-GalleryCard--col1-bottom {
-  height: 155px; /* Compact image in Col 1 as requested, cleanly aligned with bottom baseline */
+  flex: 1;
+  min-height: 210px;
 }
 
 .TW-GalleryCard--col2-top {
@@ -36638,6 +37238,10 @@ body {
   .TW-GalleryNoir-col {
     height: auto;
     justify-content: flex-start;
+  }
+  .TW-GalleryCard--col1-bottom {
+    flex: none;
+    height: 220px;
   }
   .TW-Gallery-filteredGrid {
     grid-template-columns: repeat(2, 1fr);
@@ -37012,7 +37616,9 @@ body {
   max-width: 860px;
   width: 100%;
   max-height: 90vh;
-  overflow-y: auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   position: relative;
   box-shadow: 0 35px 80px rgba(0, 0, 0, 0.6);
   animation: TW-Life-scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -37022,6 +37628,7 @@ body {
   background: #f1f5f9;
   border-color: #e2e8f0;
   color: #0b132b;
+  z-index: 5;
 }
 
 .TW-MemberModal-content .TW-Modal-closeBtn:hover {
@@ -37030,14 +37637,36 @@ body {
 
 .TW-MemberModal-grid {
   display: grid;
-  grid-template-columns: 320px 1fr;
-  min-height: 480px;
+  grid-template-columns: 300px 1fr;
+  min-height: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.TW-MemberModal-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.TW-MemberModal-grid::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 14px 0;
+}
+
+.TW-MemberModal-grid::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.TW-MemberModal-grid::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 .TW-MemberModal-leftCol {
   background: #f8fafc;
   border-right: 1px solid #e2e8f0;
-  padding: 2.5rem 2rem;
+  padding: 2rem 1.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -37045,12 +37674,12 @@ body {
 }
 
 .TW-MemberModal-photoWrapper {
-  width: 200px;
-  height: 200px;
+  width: 180px;
+  height: 180px;
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 15px 35px -5px rgba(15, 23, 42, 0.15);
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   background: #0f172a;
 }
 
@@ -37105,7 +37734,7 @@ body {
 }
 
 .TW-MemberModal-rightCol {
-  padding: 3rem 2.5rem;
+  padding: 2.25rem 2.25rem;
   display: flex;
   flex-direction: column;
 }
@@ -37118,27 +37747,27 @@ body {
   background: rgba(21, 81, 209, 0.08);
   padding: 0.35rem 0.85rem;
   border-radius: 9999px;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.65rem;
   text-transform: uppercase;
 }
 
 .TW-MemberModal-name {
-  font-size: 2rem;
+  font-size: 1.85rem;
   font-weight: 850;
   color: #0b132b;
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.3rem;
   line-height: 1.2;
 }
 
 .TW-MemberModal-designation {
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 650;
   color: #1551d1;
-  margin: 0 0 2rem;
+  margin: 0 0 1.35rem;
 }
 
 .TW-MemberModal-section {
-  margin-bottom: 2rem;
+  margin-bottom: 1.35rem;
 }
 
 .TW-MemberModal-secTitle {
