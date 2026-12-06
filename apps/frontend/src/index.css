@@ -101,10 +101,16 @@
   --elevation-3: 0 25px 50px -12px rgba(10, 37, 64, 0.25);
 }
 
+html {
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  overflow-x: clip;
   font-family:
     'Plus Jakarta Sans',
     system-ui,
@@ -2602,6 +2608,10 @@ body {
 }
 
 .CTA-submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   background-color: var(--color-navy-dark, #0f172a);
   color: #ffffff;
   border: none;
@@ -3283,6 +3293,7 @@ body {
   transition: color 0.2s;
   position: relative;
   padding: 0.25rem 0;
+  white-space: nowrap;
 }
 
 .Navbar-navLink:hover,
@@ -3312,6 +3323,10 @@ body {
 }
 
 .Navbar-btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
   background-color: var(--color-cobalt-bright);
   color: var(--color-on-primary);
   padding: 0.5rem 1rem;
@@ -3319,6 +3334,8 @@ body {
   text-decoration: none;
   font-size: 0.875rem;
   font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
   border: none;
   cursor: pointer;
   transition: background-color 0.2s;
@@ -3329,6 +3346,10 @@ body {
 }
 
 .Navbar-btnOutline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
   background-color: transparent;
   color: var(--color-cobalt-bright);
   padding: 0.5rem 1rem;
@@ -3336,6 +3357,8 @@ body {
   text-decoration: none;
   font-size: 0.875rem;
   font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
   border: 1px solid var(--color-cobalt-bright);
   cursor: pointer;
   transition:
@@ -4762,12 +4785,17 @@ textarea {
 
   .Footer-newsletterForm {
     flex-direction: column;
+    align-items: stretch;
     gap: 0.5rem;
+  }
+
+  .Footer-newsletterInput,
+  .Footer-newsletterBtn {
+    width: 100%;
   }
 
   .Footer-newsletterBtn {
     padding: 0.625rem 1rem;
-    width: 100%;
   }
 
   .Footer-bottomSection {
@@ -4853,6 +4881,19 @@ textarea {
   .Openings-applyBtn {
     width: 100%;
     text-align: center;
+  }
+
+  .JobCard-card--home .JobCard-footer,
+  .Openings-card--home .JobCard-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .JobCard-card--home .JobCard-primaryActions,
+  .Openings-card--home .JobCard-primaryActions {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 
@@ -6550,6 +6591,10 @@ textarea {
 }
 
 .FeaturedPositions-loadMoreBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   padding: 0.875rem 2rem;
   border-radius: var(--rounded-md);
   border: 1px solid var(--color-card-stroke);
@@ -6912,7 +6957,7 @@ textarea {
 
 .CareerBenefits-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 1.75rem;
 }
 
@@ -7001,7 +7046,7 @@ textarea {
 
 .CareerInsights-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 1.75rem;
 }
 
@@ -17873,7 +17918,7 @@ textarea {
 
 .BenchGrid-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
   gap: 1.75rem;
 }
 
@@ -35837,7 +35882,7 @@ body {
 
 .TW-BenefitsGrid-container {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 2rem;
 }
 
