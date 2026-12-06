@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 /**
  * ScrollReveal
@@ -15,9 +15,19 @@ export const ScrollReveal = ({
   className = '',
   style = {},
   once = true,
-  amount = 0.15,
+  amount = 'some',
   ...props
 }) => {
+  const prefersReducedMotion = useReducedMotion();
+
+  if (prefersReducedMotion) {
+    return (
+      <div className={className} style={style} {...props}>
+        {children}
+      </div>
+    );
+  }
+
   const getOffset = () => {
     switch (direction) {
       case 'left':
@@ -37,6 +47,7 @@ export const ScrollReveal = ({
   };
 
   const offset = getOffset();
+  const safeAmount = amount === 'all' ? 'all' : 'some';
 
   return (
     <motion.div
@@ -55,7 +66,7 @@ export const ScrollReveal = ({
           ease: [0.16, 1, 0.3, 1],
         },
       }}
-      viewport={{ once, amount }}
+      viewport={{ once, amount: safeAmount }}
       className={className}
       style={style}
       {...props}
@@ -73,16 +84,27 @@ export const ScrollStagger = ({
   children,
   staggerDelay = 0.12,
   className = '',
-  amount = 0.15,
+  amount = 'some',
   once = true,
   style = {},
   ...props
 }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const safeAmount = amount === 'all' ? 'all' : 'some';
+
+  if (prefersReducedMotion) {
+    return (
+      <div className={className} style={style} {...props}>
+        {children}
+      </div>
+    );
+  }
+
   return (
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once, amount }}
+      viewport={{ once, amount: safeAmount }}
       variants={{
         hidden: {},
         visible: {

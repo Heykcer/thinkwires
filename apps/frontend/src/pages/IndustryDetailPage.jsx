@@ -1,10 +1,12 @@
-import React, { useEffect, useState, useMemo, Suspense, lazy } from 'react';
+import React, { useEffect, useState, useMemo, Suspense } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useSelector, useDispatch } from 'react-redux';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 import ScrollReveal from '../components/common/ScrollReveal';
+import { CTASkeleton } from '../components/common/Skeleton';
+import lazy from '../utils/lazyWithRetry';
 
 const CTA = lazy(() => import('../components/common/CTA'));
 import JobCard from '../components/JobsComponents/JobCard';
@@ -528,7 +530,7 @@ const IndustryDetailPage = () => {
 
         {/* Customer Hiring Form - Placed directly above Footer */}
         <div id="contact-form">
-          <Suspense fallback={null}>
+          <Suspense fallback={<CTASkeleton />}>
             <CTA />
           </Suspense>
         </div>

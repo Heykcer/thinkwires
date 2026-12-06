@@ -187,7 +187,6 @@ const ScrollAnimationManager = () => {
   const observerRef = useRef(null);
 
   useEffect(() => {
-    // Respect OS-level motion reduction preference (WCAG 2.1 compliance)
     const prefersReducedMotion =
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -198,65 +197,88 @@ const ScrollAnimationManager = () => {
       window.__lenis.scrollTo(0, { immediate: true });
     }
 
-    if (prefersReducedMotion) {
-      document.documentElement.classList.add('tw-reduced-motion');
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      if (prefersReducedMotion) {
+        document.documentElement.classList.add('tw-reduced-motion');
+      }
+      document.documentElement.classList.remove('tw-scroll-anim-ready');
+      document.querySelectorAll('.tw-scroll-reveal').forEach((el) => {
+        el.classList.remove('tw-scroll-reveal');
+        el.classList.add('tw-revealed-done');
+      });
       return;
     }
 
     document.documentElement.classList.add('tw-scroll-anim-ready');
 
-    if (!('IntersectionObserver' in window)) {
-      return;
-    }
-
-    // Disconnect any existing observer
     if (observerRef.current) {
       observerRef.current.disconnect();
     }
+
+    const pendingTimers = new Set();
+
+    const revealElement = (target, obs) => {
+      if (
+        !target ||
+        target.classList.contains('tw-revealed') ||
+        target.classList.contains('tw-revealed-done')
+      ) {
+        return;
+      }
+
+      target.classList.add('tw-revealed');
+      if (obs) {
+        obs.unobserve(target);
+      }
+
+      let settled = false;
+      const onTransitionEnd = () => {
+        if (settled) return;
+        settled = true;
+        target.classList.remove(
+          'tw-scroll-reveal',
+          'tw-stagger-0',
+          'tw-stagger-1',
+          'tw-stagger-2',
+          'tw-stagger-3',
+          'tw-stagger-4'
+        );
+        target.classList.add('tw-revealed-done');
+        target.removeEventListener('transitionend', onTransitionEnd);
+      };
+
+      target.addEventListener('transitionend', onTransitionEnd);
+      const fallbackTimer = setTimeout(() => {
+        pendingTimers.delete(fallbackTimer);
+        onTransitionEnd();
+      }, 900);
+      pendingTimers.add(fallbackTimer);
+    };
 
     const observer = new IntersectionObserver(
       (entries, obs) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            const target = entry.target;
-            target.classList.add('tw-revealed');
-            obs.unobserve(target); // Reveal once only; never replay unnecessarily
-
-            // Remove animation classes once the reveal completes to preserve clean DOM
-            const onTransitionEnd = () => {
-              target.classList.remove(
-                'tw-scroll-reveal',
-                'tw-stagger-0',
-                'tw-stagger-1',
-                'tw-stagger-2',
-                'tw-stagger-3',
-                'tw-stagger-4'
-              );
-              target.classList.add('tw-revealed-done');
-              target.removeEventListener('transitionend', onTransitionEnd);
-            };
-
-            target.addEventListener('transitionend', onTransitionEnd);
-            setTimeout(onTransitionEnd, 1000);
+            revealElement(entry.target, obs);
           }
         });
       },
       {
-        rootMargin: '0px 0px -50px 0px',
-        threshold: 0.05,
+        rootMargin: '80px 0px 80px 0px',
+        threshold: 0,
       }
     );
 
     observerRef.current = observer;
 
+    const combinedSelector = TARGET_SELECTORS.join(', ');
+
     const registerElements = () => {
       const windowHeight =
         window.innerHeight || document.documentElement.clientHeight;
-      const combinedSelector = TARGET_SELECTORS.join(', ');
       const elements = Array.from(document.querySelectorAll(combinedSelector));
 
       elements.forEach((el) => {
-        // Skip elements already observed or revealed
         if (
           el.classList.contains('tw-revealed') ||
           el.classList.contains('tw-revealed-done') ||
@@ -265,19 +287,26 @@ const ScrollAnimationManager = () => {
           return;
         }
 
-        const rect = el.getBoundingClientRect();
-
-        // Above-the-fold content: reveal immediately so the initial landing page
-        // appearance is 100% preserved with zero delay or layout shift
-        if (rect.top < windowHeight * 0.85 && rect.bottom > 0) {
+        // Never hide full-page wrapper sections (e.g., LifeAtThinkwires root)
+        if (el.id === 'life-at-thinkwires') {
           el.classList.add('tw-revealed-done');
           return;
         }
 
-        // Below-the-fold content: attach smooth reveal
+        const rect = el.getBoundingClientRect();
+
+        // Reveal immediately if above-the-fold, already scrolled past, or taller than 1.8x viewport
+        if (
+          rect.top < windowHeight ||
+          rect.bottom <= 0 ||
+          rect.height > windowHeight * 1.8
+        ) {
+          el.classList.add('tw-revealed-done');
+          return;
+        }
+
         el.classList.add('tw-scroll-reveal');
 
-        // Apply subtle stagger if the element has siblings in a card grid
         const parent = el.parentElement;
         if (parent) {
           const siblings = Array.from(parent.children).filter(
@@ -296,23 +325,61 @@ const ScrollAnimationManager = () => {
       });
     };
 
-    // Run after DOM paint
-    const timerId = setTimeout(() => {
-      registerElements();
-    }, 50);
+    // Safety check on scroll/resize so elements can never stay stuck at opacity: 0
+    let scrollRafId = null;
+    const checkVisiblePending = () => {
+      scrollRafId = null;
+      const windowHeight =
+        window.innerHeight || document.documentElement.clientHeight;
+      document.querySelectorAll('.tw-scroll-reveal').forEach((el) => {
+        if (el.classList.contains('tw-revealed')) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top < windowHeight + 80) {
+          revealElement(el, observer);
+        }
+      });
+    };
 
-    // Watch for dynamic/Suspense content additions
-    const mutationObserver = new MutationObserver(() => {
+    const scheduleCheck = () => {
+      if (scrollRafId !== null) return;
+      scrollRafId = requestAnimationFrame(checkVisiblePending);
+    };
+
+    // Run after initial paint and once more after layout settles
+    const initRafId = requestAnimationFrame(() => {
       registerElements();
     });
+    const timerId = setTimeout(() => {
+      registerElements();
+      checkVisiblePending();
+    }, 80);
 
-    const mainElement = document.querySelector('main') || document.body;
-    mutationObserver.observe(mainElement, { childList: true, subtree: true });
+    // Observe document.body so route transitions & Suspense swaps are never missed
+    const mutationObserver = new MutationObserver(() => {
+      registerElements();
+      scheduleCheck();
+    });
+
+    mutationObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+
+    window.addEventListener('scroll', scheduleCheck, { passive: true });
+    window.addEventListener('resize', scheduleCheck, { passive: true });
 
     return () => {
+      cancelAnimationFrame(initRafId);
+      if (scrollRafId !== null) {
+        cancelAnimationFrame(scrollRafId);
+      }
       clearTimeout(timerId);
+      pendingTimers.forEach((id) => clearTimeout(id));
+      pendingTimers.clear();
       observer.disconnect();
       mutationObserver.disconnect();
+      window.removeEventListener('scroll', scheduleCheck);
+      window.removeEventListener('resize', scheduleCheck);
     };
   }, [location.pathname]);
 

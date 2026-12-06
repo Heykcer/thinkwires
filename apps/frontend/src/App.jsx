@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef } from 'react';
+import React, { Suspense, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import {
@@ -11,9 +11,10 @@ import ScrollAnimationManager from './components/common/ScrollAnimationManager';
 import LoadingSpinner from './components/common/LoadingSpinner';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import GlobalErrorBoundary from './components/common/GlobalErrorBoundary';
+import lazy from './utils/lazyWithRetry';
+import HomePage from './pages/HomePage';
 
-// Public Website Pages (Code-split with React.lazy for SEC-FE-01)
-const HomePage = lazy(() => import('./pages/HomePage'));
+// Public Website Pages (Code-split with lazyWithRetry for SEC-FE-01)
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const JobPage = lazy(() => import('./pages/JobPage'));
 const BlogPage = lazy(() => import('./pages/BlogPage'));

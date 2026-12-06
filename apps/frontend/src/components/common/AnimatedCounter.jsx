@@ -31,6 +31,13 @@ const AnimatedCounter = ({
     const element = elementRef.current;
     if (!element) return;
 
+    let rafId = null;
+
+    if (!('IntersectionObserver' in window)) {
+      setDisplayValue(numericTarget);
+      return;
+    }
+
     const startAnimation = () => {
       if (hasAnimatedRef.current) return;
       hasAnimatedRef.current = true;
@@ -50,13 +57,13 @@ const AnimatedCounter = ({
         setDisplayValue(current);
 
         if (progress < 1) {
-          requestAnimationFrame(step);
+          rafId = requestAnimationFrame(step);
         } else {
           setDisplayValue(endVal);
         }
       };
 
-      requestAnimationFrame(step);
+      rafId = requestAnimationFrame(step);
     };
 
     const observer = new IntersectionObserver(
@@ -67,12 +74,15 @@ const AnimatedCounter = ({
           observer.unobserve(element);
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0 }
     );
 
     observer.observe(element);
 
     return () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
       observer.disconnect();
     };
   }, [numericTarget, duration]);

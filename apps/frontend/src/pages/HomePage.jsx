@@ -7,6 +7,7 @@ import TechStack from '../components/HomeComponents/TechStack';
 import About from '../components/HomeComponents/About';
 import MissionVisionExperience from '../components/HomeComponents/MissionVisionExperience';
 import Footer from '../components/common/Footer';
+import lazyWithRetry from '../utils/lazyWithRetry';
 import {
   CapabilitiesSkeleton,
   OpeningsSkeleton,
@@ -17,25 +18,25 @@ import {
   CTASkeleton,
 } from '../components/common/Skeleton';
 
-const Capabilities = React.lazy(
+const Capabilities = lazyWithRetry(
   () => import('../components/HomeComponents/Capabilities')
 );
-const Openings = React.lazy(
+const Openings = lazyWithRetry(
   () => import('../components/HomeComponents/Openings')
 );
-const Process = React.lazy(
+const Process = lazyWithRetry(
   () => import('../components/HomeComponents/Process')
 );
-const StatsJourney = React.lazy(
+const StatsJourney = lazyWithRetry(
   () => import('../components/HomeComponents/StatsJourney')
 );
-const Industries = React.lazy(
+const Industries = lazyWithRetry(
   () => import('../components/HomeComponents/Industries')
 );
-const Reports = React.lazy(
+const Reports = lazyWithRetry(
   () => import('../components/HomeComponents/Reports')
 );
-const CTA = React.lazy(() => import('../components/common/CTA'));
+const CTA = lazyWithRetry(() => import('../components/common/CTA'));
 
 const HomePage = () => {
   useEffect(() => {
