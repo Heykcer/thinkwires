@@ -19,15 +19,6 @@ export const getApiBaseUrl = () => {
     window.location.hostname !== 'localhost' &&
     window.location.hostname !== '127.0.0.1'
   ) {
-    const host = window.location.hostname.toLowerCase();
-    // Vercel hosts proxy /api/* and /uploads/* via vercel.json, keeping auth & CSRF cookies first-party
-    if (
-      host === 'thinkwires.com' ||
-      host === 'www.thinkwires.com' ||
-      host.endsWith('.vercel.app')
-    ) {
-      return '/api';
-    }
     // If rawUrl is missing, or points to localhost, fallback to relative '/api'
     if (!rawUrl || rawUrl.includes('localhost') || rawUrl.includes('127.0.0.1')) {
       return '/api';

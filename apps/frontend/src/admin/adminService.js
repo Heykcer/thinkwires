@@ -236,6 +236,12 @@ const parseAdminResponse = async (res, fallbackMessage = 'Request failed') => {
           'Payload or image is too large (HTTP 413). Please upload a smaller or compressed image.'
       );
     }
+    if (res.status === 405) {
+      throw new Error(
+        json?.error ||
+          'API endpoint rejected the request method (HTTP 405). Please verify your backend API URL configuration.'
+      );
+    }
     if (res.status === 401) {
       throw new Error(
         json?.error || 'Your admin session has expired. Please sign in again.'
@@ -259,7 +265,27 @@ const parseAdminResponse = async (res, fallbackMessage = 'Request failed') => {
     throw new Error(`${fallbackMessage} (HTTP ${res.status})`);
   }
 
-  return json || {};
+  if (!json) {
+    throw new Error(
+      `${fallbackMessage}: Server returned an unexpected non-JSON response.`
+    );
+  }
+
+  return json;
+};
+
+const resolveBackendMediaUrl = (url) => {
+  if (!url || typeof url !== 'string') return url;
+  if (!url.startsWith('/uploads/')) return url;
+  const apiBase = getApiBaseUrl();
+  if (/^https?:\/\//i.test(apiBase)) {
+    try {
+      return `${new URL(apiBase).origin}${url}`;
+    } catch {
+      return url;
+    }
+  }
+  return url;
 };
 
 export const adminApi = {
@@ -274,8 +300,7 @@ export const adminApi = {
       credentials: 'include',
       body: JSON.stringify({ email, password }),
     });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json.error || `Login failed (${res.status})`);
+    const json = await parseAdminResponse(res, 'Login failed');
     if (json.csrfToken) {
       setCsrfToken(json.csrfToken);
     }
@@ -304,8 +329,7 @@ export const adminApi = {
   // Current user & role validation (Session restoration)
   async getMe() {
     const res = await adminFetch('/auth/me');
-    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-    const data = await res.json();
+    const data = await parseAdminResponse(res, 'Session verification failed');
     if (data.csrfToken) {
       setCsrfToken(data.csrfToken);
     }
@@ -671,7 +695,11 @@ export const adminApi = {
       method: 'POST',
       body: formData,
     });
-    return parseAdminResponse(res, 'Failed to upload image');
+    const data = await parseAdminResponse(res, 'Failed to upload image');
+    if (data && data.url) {
+      data.url = resolveBackendMediaUrl(data.url);
+    }
+    return data;
   },
 
   async createCmsArticle(data) {
