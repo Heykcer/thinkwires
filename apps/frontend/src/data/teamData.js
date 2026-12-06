@@ -3,6 +3,11 @@
  * Provides structured employee profiles, authentic career blogs, and culture assets.
  */
 
+import cultureDiverseImg from '../assets/culture-diverse.jpg';
+import cultureDevelopmentImg from '../assets/culture-development.jpg';
+import cultureCelebrateImg from '../assets/culture-celebrate.jpg';
+import cultureFeedbackImg from '../assets/culture-feedback.jpg';
+
 export const TEAM_DEPARTMENTS = [
   { id: 'all', label: 'All Team' },
   { id: 'leadership', label: 'Leadership' },
@@ -221,6 +226,8 @@ export const EMPLOYEE_CENTRIC_CULTURE = [
   {
     id: 'culture-diverse',
     number: '01',
+    tag: 'Open Dialogue & Inclusion',
+    image: cultureDiverseImg,
     title: 'Encourage Diverse Perspectives',
     description:
       'Building an employee-focused culture begins with transparent, consistent, and meaningful communication between leaders and their teams. Employees should feel comfortable sharing ideas, opinions, and concerns, even when their perspectives differ from conventional approaches. Encouraging individuality, open dialogue, and freedom of expression helps people feel respected, valued, and included.',
@@ -228,6 +235,8 @@ export const EMPLOYEE_CENTRIC_CULTURE = [
   {
     id: 'culture-development',
     number: '02',
+    tag: 'Mentorship & Career Growth',
+    image: cultureDevelopmentImg,
     title: 'Invest in Continuous Professional Development',
     description:
       'Empowering employees to strengthen their capabilities is fundamental to building a progressive workplace. Through regular one-to-one conversations, constructive guidance, mentoring, and performance feedback, leaders help individuals identify their strengths and areas for improvement, supporting long-term confidence and career success.',
@@ -235,6 +244,8 @@ export const EMPLOYEE_CENTRIC_CULTURE = [
   {
     id: 'culture-celebrate',
     number: '03',
+    tag: 'Recognition & Belonging',
+    image: cultureCelebrateImg,
     title: 'Celebrate Contributions and Achievements',
     description:
       'A culture of appreciation motivates people to perform at their best. Recognizing dedication, meaningful contributions, and outstanding performance reinforces a sense of belonging, strengthens collaboration, builds positive relationships, and creates an environment where success is shared and celebrated collectively.',
@@ -242,6 +253,8 @@ export const EMPLOYEE_CENTRIC_CULTURE = [
   {
     id: 'culture-feedback',
     number: '04',
+    tag: 'Actionable Trust & Listening',
+    image: cultureFeedbackImg,
     title: 'Listen, Learn, and Act on Employee Feedback',
     description:
       'Creating a truly employee-centric workplace requires listening to employees and translating their feedback into meaningful action. Regular surveys, feedback sessions, and accessible communication channels help identify opportunities to improve culture, flexibility, and engagement—building trust across the organization.',
