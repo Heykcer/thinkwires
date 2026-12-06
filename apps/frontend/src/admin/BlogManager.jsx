@@ -6,6 +6,8 @@ import {
   containsBase64Image,
   formatBytesLabel,
 } from '../utils/imageCompression';
+import { sanitizeAndFormatArticleHtml } from '../utils/blogHelpers';
+import NotionBlogEditor from './components/NotionBlogEditor';
 import {
   EditIcon,
   EyeIcon,
@@ -83,10 +85,24 @@ const StarBadgeIcon = ({ size = 13, color = '#2563EB', fill = 'none' }) => (
   </svg>
 );
 
-// Helper to render article body paragraphs and markdown images in preview modal
+// Helper to render article body HTML, paragraphs, and markdown images in preview modal
 const renderArticleContent = (content) => {
   if (!content) return null;
-  const blocks = String(content)
+  const raw = String(content).trim();
+  if (!raw) return null;
+
+  if (/<[a-z][\s\S]*>/i.test(raw)) {
+    const cleanHtml = sanitizeAndFormatArticleHtml(raw);
+    if (!cleanHtml) return null;
+    return (
+      <div
+        className="BlogPage-articleHtml"
+        dangerouslySetInnerHTML={{ __html: cleanHtml }}
+      />
+    );
+  }
+
+  const blocks = raw
     .split(/\n\n+/)
     .filter((p) => p.trim() !== '');
 
@@ -194,8 +210,8 @@ const BlogManager = () => {
     slug: '',
     summary: '',
     body: '',
-    authorName: 'Thinkwires Team',
-    authorRole: 'CEO',
+    authorName: '',
+    authorRole: '',
     authorAvatar: '',
     category: 'Industry Insights',
     featuredImageUrl: '',
@@ -213,6 +229,7 @@ const BlogManager = () => {
   const authorFileInputRef = useRef(null);
   const bodyImageFileInputRef = useRef(null);
   const modalBodyRef = useRef(null);
+  const notionEditorRef = useRef(null);
 
   const [featuredInputMode, setFeaturedInputMode] = useState('file'); // 'file' | 'url'
   const [authorInputMode, setAuthorInputMode] = useState('file'); // 'file' | 'url'
@@ -309,11 +326,9 @@ const BlogManager = () => {
     }
   };
 
-  // Inline Body Image Handler (Preserves natural aspect ratio, max width 1200, uploaded as URL)
-  const handleBodyImageFileSelect = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  // Direct file uploader for NotionBlogEditor drag-and-drop / paste
+  const uploadInlineImageFile = async (file) => {
+    if (!file) return null;
     setFormError('');
     setUploadingBodyImage(true);
     try {
@@ -328,36 +343,56 @@ const BlogManager = () => {
       if (!uploadedUrl) {
         throw new Error('Inline image upload succeeded but no URL was returned.');
       }
-      const defaultCaption = file.name.replace(/\.[^/.]+$/, '');
-      const caption =
-        window.prompt('Enter Image Caption (optional):', defaultCaption) ||
-        defaultCaption ||
-        'Article Visual';
-      const mdImage = `\n\n![${caption}](${uploadedUrl})\n\n`;
-      setFormData((prev) => ({
-        ...prev,
-        body: (prev.body || '') + mdImage,
-      }));
       showToast(`Image '${file.name}' uploaded and inserted into article content.`);
+      return uploadedUrl;
     } catch (err) {
       const msg = err.message || 'Could not process or upload body image.';
       reportModalError(msg);
       showToast(msg);
+      return null;
     } finally {
       setUploadingBodyImage(false);
     }
   };
 
-  const handleInsertBodyImageUrl = () => {
+  // Inline Body Image Handler (Preserves natural aspect ratio, max width 1200, uploaded as URL)
+  const handleBodyImageFileSelect = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const uploadedUrl = await uploadInlineImageFile(file);
+    if (!uploadedUrl) return;
+    const cleanAlt =
+      file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() ||
+      'Article Visual';
+    if (notionEditorRef.current?.insertImage(uploadedUrl, cleanAlt)) {
+      return;
+    }
+    setFormData((prev) => {
+      const current = prev.body || '';
+      const snippet = /<[a-z][\s\S]*>/i.test(current)
+        ? `<img src="${uploadedUrl}" alt="${cleanAlt}" />`
+        : `\n\n![${cleanAlt}](${uploadedUrl})\n\n`;
+      return { ...prev, body: current + snippet };
+    });
+  };
+
+  const handleInsertBodyImageUrl = (triggerMode) => {
+    if (triggerMode === 'upload') {
+      bodyImageFileInputRef.current?.click();
+      return;
+    }
     const url = window.prompt('Enter Image URL:');
     if (!url) return;
     const caption =
       window.prompt('Enter Image Caption (optional):') || 'Article Visual';
-    const mdImage = `\n\n![${caption}](${url})\n\n`;
-    setFormData((prev) => ({
-      ...prev,
-      body: (prev.body || '') + mdImage,
-    }));
+    setFormData((prev) => {
+      const current = prev.body || '';
+      const snippet = /<[a-z][\s\S]*>/i.test(current)
+        ? `<img src="${url}" alt="${caption}" />`
+        : `\n\n![${caption}](${url})\n\n`;
+      return { ...prev, body: current + snippet };
+    });
   };
 
   const fetchArticles = () => {
@@ -406,8 +441,8 @@ const BlogManager = () => {
       slug: '',
       summary: '',
       body: '',
-      authorName: 'Biswarupa Swain',
-      authorRole: 'Chief Technology Advisor',
+      authorName: '',
+      authorRole: '',
       authorAvatar: '',
       category: 'Industry Insights',
       featuredImageUrl: '',
@@ -1530,7 +1565,7 @@ const BlogManager = () => {
                       onChange={(e) =>
                         setFormData({ ...formData, authorName: e.target.value })
                       }
-                      placeholder="e.g. Biswarupa Swain"
+                      placeholder="Enter author name"
                     />
                   </div>
                   <div className="tw-form-group">
@@ -1542,7 +1577,7 @@ const BlogManager = () => {
                       onChange={(e) =>
                         setFormData({ ...formData, authorRole: e.target.value })
                       }
-                      placeholder="e.g. Chief Technology Advisor"
+                      placeholder="Enter author role"
                     />
                   </div>
                 </div>
@@ -1915,16 +1950,15 @@ const BlogManager = () => {
                       </button>
                     </div>
                   </div>
-                  <textarea
-                    id="blog-body-input"
-                    className="tw-form-textarea"
-                    rows="14"
-                    style={{ minHeight: '300px' }}
+                  <NotionBlogEditor
+                    ref={notionEditorRef}
+                    inputId="blog-body-input"
                     value={formData.body}
-                    onChange={(e) => handleBodyChange(e.target.value)}
-                    placeholder="Enter full article text, paragraphs, and analysis. Click 'Insert Image from Computer' above to add visuals anywhere."
-                    required
-                  ></textarea>
+                    onChange={handleBodyChange}
+                    onUploadImageFile={uploadInlineImageFile}
+                    onInsertImageUrl={handleInsertBodyImageUrl}
+                    uploadingImage={uploadingBodyImage}
+                  />
                   <div
                     data-testid="body-line-counter"
                     style={{

@@ -6,6 +6,7 @@ import {
   getAllArticles,
   getFeaturedArticle,
   getArticleByIdOrSlug,
+  incrementArticleViewCount,
 } from '../utils/articlesStore.js';
 import { loadSeedJson } from '../utils/seedLoader.js';
 
@@ -97,6 +98,20 @@ router.get('/articles/:id', async (req, res) => {
   } catch (err) {
     console.error('[Articles Route] Error fetching article by ID:', err);
     res.status(500).json({ error: 'Failed to load article' });
+  }
+});
+
+// POST /api/articles/:id/view - Increment article view count
+router.post('/articles/:id/view', publicSubmissionRateLimiter, async (req, res) => {
+  try {
+    const viewsCount = await incrementArticleViewCount(req.params.id);
+    if (viewsCount === null) {
+      return res.status(404).json({ error: 'Article not found' });
+    }
+    res.json({ success: true, viewsCount });
+  } catch (err) {
+    console.error('[Articles Route] Error incrementing view count:', err);
+    res.status(500).json({ error: 'Failed to record view' });
   }
 });
 

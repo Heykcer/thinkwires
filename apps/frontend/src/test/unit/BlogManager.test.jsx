@@ -45,11 +45,33 @@ describe('BlogManager Component (Editor Line & Character Capacity)', () => {
       '0 / 2,000 characters'
     );
 
+    // Visual Notion mode is active by default
+    expect(screen.getByRole('button', { name: /\+ Insert Block/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Table$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Video$/i })).toBeInTheDocument();
+
+    // Switching to Source mode exposes the 14-row body textarea
+    fireEvent.click(screen.getByRole('button', { name: /^Source$/i }));
     const bodyInput = screen.getByLabelText(/Full Article Content/i);
     expect(bodyInput).toHaveAttribute('rows', '14');
     expect(screen.getByTestId('body-line-counter')).toHaveTextContent(
       '0 / 2,000 lines · 0 characters'
     );
+  });
+
+  it('opens slash command menu from + Insert Block in Visual mode', async () => {
+    renderWithProviders(<BlogManager />);
+
+    await waitFor(() => {
+      expect(adminApi.getCmsArticles).toHaveBeenCalled();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /New Article/i }));
+    fireEvent.click(screen.getByRole('button', { name: /\+ Insert Block/i }));
+
+    expect(screen.getByRole('listbox', { name: /Slash commands/i })).toBeInTheDocument();
+    expect(screen.getByText(/Table \(3×3\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Video Embed/i)).toBeInTheDocument();
   });
 
   it('updates live counters and clamps Full Article Content at 2,000 lines', async () => {
@@ -70,6 +92,7 @@ describe('BlogManager Component (Editor Line & Character Capacity)', () => {
       '2,000 / 2,000 characters'
     );
 
+    fireEvent.click(screen.getByRole('button', { name: /^Source$/i }));
     const bodyInput = screen.getByLabelText(/Full Article Content/i);
     const overLimitLines = Array.from({ length: 2050 }, (_, i) => `Line ${i + 1}`).join('\n');
     fireEvent.change(bodyInput, {

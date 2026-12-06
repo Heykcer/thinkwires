@@ -336,6 +336,48 @@ export const getArticleByIdOrSlug = async (idOrSlug) => {
 };
 
 /**
+ * Atomically increment an article's viewsCount by 1 (MongoDB + in-memory fallback).
+ */
+export const incrementArticleViewCount = async (idOrSlug) => {
+  if (!idOrSlug) return null;
+
+  if (isMongoActive()) {
+    try {
+      const isObjectId = /^[a-f0-9]{24}$/i.test(String(idOrSlug));
+      const baseQuery = isObjectId
+        ? { $or: [{ _id: idOrSlug }, { slug: idOrSlug }, { articleId: idOrSlug }] }
+        : { $or: [{ slug: idOrSlug }, { articleId: idOrSlug }] };
+      const query = { $and: [baseQuery, { isDeleted: { $ne: true } }] };
+
+      const updated = await Article.findOneAndUpdate(
+        query,
+        { $inc: { viewsCount: 1 } },
+        { new: true }
+      ).lean();
+      if (updated) {
+        return Number(updated.viewsCount) || 1;
+      }
+    } catch (err) {
+      console.warn('[ArticlesStore] View count increment warning:', err.message);
+    }
+  }
+
+  const found = inMemoryArticles.find(
+    (a) =>
+      a.id === idOrSlug ||
+      a.articleId === idOrSlug ||
+      a.slug === idOrSlug ||
+      String(a._id) === idOrSlug
+  );
+  if (found) {
+    found.viewsCount = (Number(found.viewsCount) || 0) + 1;
+    return found.viewsCount;
+  }
+
+  return null;
+};
+
+/**
  * List all articles for the Admin CMS (includes drafts and full fields).
  */
 export const getCmsArticles = async ({

@@ -237,6 +237,17 @@ const BlogPage = () => {
 
   const [activeArticleModal, setActiveArticleModal] = useState(null);
   const [linkCopied, setLinkCopied] = useState(false);
+  const viewedArticlesRef = React.useRef(new Set());
+
+  const recordArticleView = (art) => {
+    const viewKey = art?.slug || art?.articleId || art?.id || art?._id;
+    if (!viewKey || viewedArticlesRef.current.has(String(viewKey))) return;
+    viewedArticlesRef.current.add(String(viewKey));
+    fetch(`${API_BASE}/articles/${encodeURIComponent(viewKey)}/view`, {
+      method: 'POST',
+      keepalive: true,
+    }).catch(() => {});
+  };
 
   const handleCloseModal = () => {
     setActiveArticleModal(null);
@@ -264,6 +275,8 @@ const BlogPage = () => {
   const handleArticleClick = async (art) => {
     if (!art) return;
     setActiveArticleModal(art);
+    recordArticleView(art);
+    window.scrollTo?.({ top: 0, behavior: 'smooth' });
 
     // Sync URL to /blog/:slug if not already matching
     if (art.slug && slug !== art.slug) {
@@ -317,6 +330,7 @@ const BlogPage = () => {
         .then((art) => {
           if (art) {
             setActiveArticleModal(art);
+            recordArticleView(art);
           }
         })
         .catch(() => {});
@@ -477,172 +491,18 @@ const BlogPage = () => {
       </Helmet>
       <Navbar />
 
-      <main className="BlogPage-main">
-        {/* 1. Hero Section */}
-        <BlogHero />
-
-        <Suspense fallback={<BlogSectionLoader />}>
-          {/* 2. Featured Flagship Paper */}
-          <FeaturedArticle
-            article={featuredArticle}
-            isBookmarked={bookmarkedArticles.includes(featuredArticle?.id)}
-            onBookmarkToggle={(id) => dispatch(toggleBookmark(id))}
-            onReadClick={handleArticleClick}
-          />
-
-          {/* 3. Figma Category Filter Bar */}
-          <BlogFilters
-            searchQuery={searchQuery}
-            setSearchQuery={(q) => dispatch(setSearchQuery(q))}
-            selectedCategory={selectedCategory}
-            setSelectedCategory={(cat) => dispatch(setSelectedCategory(cat))}
-            totalResults={filteredArticles.length}
-            totalArticles={totalInsightsCount}
-          />
-
-          {/* 4. Articles Grid & Pagination */}
-          <section className="BlogPage-gridSection blog-container">
-            <BlogGrid
-              articles={paginatedArticles}
-              isLoading={status === 'loading'}
-              bookmarkedArticles={bookmarkedArticles}
-              onBookmarkToggle={(id) => dispatch(toggleBookmark(id))}
-              onReadClick={handleArticleClick}
-              onResetFilters={() => {
-                dispatch(setSearchQuery(''));
-                dispatch(setSelectedCategory('all'));
-              }}
-            />
-
-            <BlogPagination
-              currentPage={currentPage}
-              totalItems={filteredArticles.length}
-              itemsPerPage={itemsPerPage}
-              onPageChange={(page) => dispatch(setCurrentPage(page))}
-            />
-          </section>
-
-          {/* 5. Our Research Collective */}
-          <ResearchCollective researchers={researchers} />
-
-          <NewsletterCTA
-            isSubmitted={newsletterSubmitted}
-            onSubmit={(data) => dispatch(subscribeNewsletter(data))}
-          />
-
-          {/* 7. Industry Trend Contact Banner */}
-          <ContactCTA />
-        </Suspense>
-      </main>
-
-      {/* 8. Footer */}
-      <Footer />
-
-      {/* Reader Modal */}
-      {activeArticleModal && (
-        <div
-          className="BlogPage-modalOverlay"
-          onClick={handleCloseModal}
-        >
-          <div
-            className="BlogPage-modalContent"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={handleCloseModal}
-              className="BlogPage-modalCloseBtn"
-              aria-label="Close reader"
-            >
-              <CloseIcon size={16} />
-            </button>
-            <div className="BlogPage-modalHeader">
-              <span className="BlogPage-modalCategory">
-                {activeArticleModal.badge || activeArticleModal.category}
-              </span>
-              <h2>{activeArticleModal.title}</h2>
-              <div className="BlogPage-modalAuthor">
-                {activeArticleModal.author?.avatar ? (
-                  <img
-                    src={activeArticleModal.author.avatar}
-                    alt={activeArticleModal.author.name}
-                  />
-                ) : (
-                  <div className="FigmaBlogCard-initialsBubble">
-                    {activeArticleModal.author?.initials || 'TW'}
-                  </div>
-                )}
-                <div>
-                  <strong>{activeArticleModal.author?.name}</strong> •{' '}
-                  {activeArticleModal.author?.role || activeArticleModal.subCategory || 'Contributor'}
-                  <div
-                    style={{
-                      fontSize: '0.8rem',
-                      color: 'var(--color-outline)',
-                    }}
-                  >
-                    Published on {activeArticleModal.publishedAt ? new Date(activeArticleModal.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent'} •{' '}
-                    {activeArticleModal.readTime || '4 min read'}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Featured Image Banner */}
-            <div style={{ marginBottom: '1.5rem', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#f1f5f9' }}>
-              <img
-                src={resolveArticleImage(activeArticleModal)}
-                alt={activeArticleModal.title}
-                style={{ width: '100%', maxHeight: '340px', objectFit: 'cover', objectPosition: 'center', display: 'block' }}
-                onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = FALLBACK_BLOG_IMAGES[0];
-                }}
-              />
-            </div>
-
-            <div className="BlogPage-modalBody">
-              {activeArticleModal.body || activeArticleModal.content ? (
-                <>
-                  {(activeArticleModal.excerpt || activeArticleModal.summary) && (
-                    <p
-                      style={{
-                        fontSize: '1.1rem',
-                        fontWeight: '500',
-                        color: 'var(--color-on-surface)',
-                        lineHeight: '1.7',
-                        marginBottom: '1.5rem',
-                      }}
-                    >
-                      {activeArticleModal.excerpt || activeArticleModal.summary}
-                    </p>
-                  )}
-                  {renderArticleContent(activeArticleModal.body || activeArticleModal.content)}
-                </>
-              ) : (activeArticleModal.excerpt || activeArticleModal.summary) ? (
-                <p
-                  style={{
-                    lineHeight: '1.8',
-                    color: 'var(--color-on-surface-variant)',
-                    fontSize: '1.05rem',
-                    whiteSpace: 'pre-line',
-                  }}
-                >
-                  {activeArticleModal.excerpt || activeArticleModal.summary}
-                </p>
-              ) : (
-                <p
-                  style={{
-                    lineHeight: '1.8',
-                    color: 'var(--color-on-surface-variant)',
-                    fontStyle: 'italic',
-                  }}
-                >
-                  No content available for this article.
-                </p>
-              )}
-            </div>
-            <div className="BlogPage-modalFooter">
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+      {activeArticleModal ? (
+        <main className="BlogPage-fullReader">
+          <div className="BlogPage-fullReaderContainer">
+            <div className="BlogPage-fullReaderTopBar">
+              <button
+                type="button"
+                onClick={handleCloseModal}
+                className="BlogPage-fullReaderBackBtn"
+              >
+                ← Back to All Insights
+              </button>
+              <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
                 <button
                   onClick={() => dispatch(toggleBookmark(activeArticleModal.id))}
                   className="BlogPage-modalBookmarkBtn"
@@ -660,32 +520,234 @@ const BlogPage = () => {
                   <span>
                     {bookmarkedArticles.includes(activeArticleModal.id)
                       ? 'Bookmarked'
-                      : 'Bookmark Article'}
+                      : 'Bookmark'}
                   </span>
                 </button>
                 <button
                   type="button"
                   onClick={handleCopyArticleLink}
                   className="BlogPage-modalBookmarkBtn"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.4rem',
-                  }}
                 >
                   <span>{linkCopied ? 'Link Copied' : 'Share Link'}</span>
                 </button>
               </div>
-              <button
-                onClick={handleCloseModal}
-                className="BlogPage-modalDoneBtn"
-              >
-                Close Reader
-              </button>
             </div>
+
+            <article className="BlogPage-fullReaderArticle">
+              <div className="BlogPage-modalHeader">
+                <span className="BlogPage-modalCategory">
+                  {activeArticleModal.badge || activeArticleModal.category}
+                </span>
+                <h1 className="BlogPage-fullReaderTitle">{activeArticleModal.title}</h1>
+                <div className="BlogPage-modalAuthor">
+                  {activeArticleModal.author?.avatar ? (
+                    <img
+                      src={activeArticleModal.author.avatar}
+                      alt={activeArticleModal.author.name}
+                    />
+                  ) : (
+                    <div className="FigmaBlogCard-initialsBubble">
+                      {activeArticleModal.author?.initials || 'TW'}
+                    </div>
+                  )}
+                  <div>
+                    <strong>{activeArticleModal.author?.name}</strong> •{' '}
+                    {activeArticleModal.author?.role || activeArticleModal.subCategory || 'Contributor'}
+                    <div
+                      style={{
+                        fontSize: '0.8rem',
+                        color: 'var(--color-outline)',
+                      }}
+                    >
+                      Published on{' '}
+                      {activeArticleModal.publishedAt
+                        ? new Date(activeArticleModal.publishedAt).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                          })
+                        : 'Recent'}{' '}
+                      • {activeArticleModal.readTime || '4 min read'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Featured Image Banner */}
+              <div
+                style={{
+                  marginBottom: '2rem',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                  backgroundColor: '#f1f5f9',
+                }}
+              >
+                <img
+                  src={resolveArticleImage(activeArticleModal)}
+                  alt={activeArticleModal.title}
+                  style={{
+                    width: '100%',
+                    maxHeight: '460px',
+                    objectFit: 'cover',
+                    objectPosition: 'center',
+                    display: 'block',
+                  }}
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = FALLBACK_BLOG_IMAGES[0];
+                  }}
+                />
+              </div>
+
+              <div className="BlogPage-modalBody">
+                {activeArticleModal.body || activeArticleModal.content ? (
+                  <>
+                    {(activeArticleModal.excerpt || activeArticleModal.summary) && (
+                      <p
+                        style={{
+                          fontSize: '1.15rem',
+                          fontWeight: '500',
+                          color: 'var(--color-on-surface)',
+                          lineHeight: '1.75',
+                          marginBottom: '1.75rem',
+                        }}
+                      >
+                        {activeArticleModal.excerpt || activeArticleModal.summary}
+                      </p>
+                    )}
+                    {renderArticleContent(activeArticleModal.body || activeArticleModal.content)}
+                  </>
+                ) : activeArticleModal.excerpt || activeArticleModal.summary ? (
+                  <p
+                    style={{
+                      lineHeight: '1.8',
+                      color: 'var(--color-on-surface-variant)',
+                      fontSize: '1.05rem',
+                      whiteSpace: 'pre-line',
+                    }}
+                  >
+                    {activeArticleModal.excerpt || activeArticleModal.summary}
+                  </p>
+                ) : (
+                  <p
+                    style={{
+                      lineHeight: '1.8',
+                      color: 'var(--color-on-surface-variant)',
+                      fontStyle: 'italic',
+                    }}
+                  >
+                    No content available for this article.
+                  </p>
+                )}
+              </div>
+
+              <div className="BlogPage-modalFooter">
+                <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  <button
+                    onClick={() => dispatch(toggleBookmark(activeArticleModal.id))}
+                    className="BlogPage-modalBookmarkBtn"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.4rem',
+                    }}
+                  >
+                    <StarIcon
+                      size={14}
+                      filled={bookmarkedArticles.includes(activeArticleModal.id)}
+                      color="currentColor"
+                    />
+                    <span>
+                      {bookmarkedArticles.includes(activeArticleModal.id)
+                        ? 'Bookmarked'
+                        : 'Bookmark Article'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyArticleLink}
+                    className="BlogPage-modalBookmarkBtn"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.4rem',
+                    }}
+                  >
+                    <span>{linkCopied ? 'Link Copied' : 'Share Link'}</span>
+                  </button>
+                </div>
+                <button
+                  onClick={handleCloseModal}
+                  className="BlogPage-modalDoneBtn"
+                >
+                  Back to All Insights
+                </button>
+              </div>
+            </article>
           </div>
-        </div>
+        </main>
+      ) : (
+        <main className="BlogPage-main">
+          {/* 1. Hero Section */}
+          <BlogHero />
+
+          <Suspense fallback={<BlogSectionLoader />}>
+            {/* 2. Featured Flagship Paper */}
+            <FeaturedArticle
+              article={featuredArticle}
+              isBookmarked={bookmarkedArticles.includes(featuredArticle?.id)}
+              onBookmarkToggle={(id) => dispatch(toggleBookmark(id))}
+              onReadClick={handleArticleClick}
+            />
+
+            {/* 3. Figma Category Filter Bar */}
+            <BlogFilters
+              searchQuery={searchQuery}
+              setSearchQuery={(q) => dispatch(setSearchQuery(q))}
+              selectedCategory={selectedCategory}
+              setSelectedCategory={(cat) => dispatch(setSelectedCategory(cat))}
+              totalResults={filteredArticles.length}
+              totalArticles={totalInsightsCount}
+            />
+
+            {/* 4. Articles Grid & Pagination */}
+            <section className="BlogPage-gridSection blog-container">
+              <BlogGrid
+                articles={paginatedArticles}
+                isLoading={status === 'loading'}
+                bookmarkedArticles={bookmarkedArticles}
+                onBookmarkToggle={(id) => dispatch(toggleBookmark(id))}
+                onReadClick={handleArticleClick}
+                onResetFilters={() => {
+                  dispatch(setSearchQuery(''));
+                  dispatch(setSelectedCategory('all'));
+                }}
+              />
+
+              <BlogPagination
+                currentPage={currentPage}
+                totalItems={filteredArticles.length}
+                itemsPerPage={itemsPerPage}
+                onPageChange={(page) => dispatch(setCurrentPage(page))}
+              />
+            </section>
+
+            {/* 5. Our Research Collective */}
+            <ResearchCollective researchers={researchers} />
+
+            <NewsletterCTA
+              isSubmitted={newsletterSubmitted}
+              onSubmit={(data) => dispatch(subscribeNewsletter(data))}
+            />
+
+            {/* 7. Industry Trend Contact Banner */}
+            <ContactCTA />
+          </Suspense>
+        </main>
       )}
+
+      {/* 8. Footer */}
+      <Footer />
     </div>
   );
 };

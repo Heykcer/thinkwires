@@ -214,8 +214,9 @@ describe('BlogManager Image Validation, Compression, Separate Upload & Mobile/De
         screen.getByPlaceholderText(/1-2 sentence overview/i),
         { target: { value: 'AI, Cloud & Cybersecurity landscape in 2026.' } }
       );
+      fireEvent.click(screen.getByRole('button', { name: /^Source$/i }));
       fireEvent.change(
-        screen.getByPlaceholderText(/Enter full article text/i),
+        screen.getByLabelText(/Full Article Content/i),
         { target: { value: '<p>Enterprise cloud delivery architecture overview.</p>' } }
       );
 
@@ -262,7 +263,8 @@ describe('BlogManager Image Validation, Compression, Separate Upload & Mobile/De
       fireEvent.change(screen.getByPlaceholderText(/1-2 sentence overview/i), {
         target: { value: 'Summary' },
       });
-      fireEvent.change(screen.getByPlaceholderText(/Enter full article text/i), {
+      fireEvent.click(screen.getByRole('button', { name: /^Source$/i }));
+      fireEvent.change(screen.getByLabelText(/Full Article Content/i), {
         target: { value: 'Body content' },
       });
 

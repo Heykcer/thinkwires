@@ -1,0 +1,349 @@
+.NotionEditor-wrapper {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: visible;
+  position: relative;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.NotionEditor-wrapper:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.NotionEditor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+.NotionEditor-toolbarLeft,
+.NotionEditor-toolbarRight {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.NotionEditor-toolBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.NotionEditor-toolBtn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.NotionEditor-toolBtn.is-active {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.NotionEditor-toolBtn.is-danger {
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.NotionEditor-toolBtn.is-danger:hover {
+  background: #fef2f2;
+}
+
+.NotionEditor-modeSwitch {
+  display: inline-flex;
+  background: #e2e8f0;
+  padding: 2px;
+  border-radius: 7px;
+}
+
+.NotionEditor-modeBtn {
+  border: none;
+  background: transparent;
+  padding: 0.22rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #475569;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.NotionEditor-modeBtn.is-active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.NotionEditor-surface {
+  padding: 1.25rem 1.5rem;
+  min-height: 320px;
+  max-height: 520px;
+  overflow-y: auto;
+  position: relative;
+}
+
+.NotionEditor-prose {
+  outline: none;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #0f172a;
+  min-height: 270px;
+}
+
+.NotionEditor-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #94a3b8;
+  pointer-events: none;
+  height: 0;
+}
+
+.NotionEditor-prose h1 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  margin: 1.1rem 0 0.5rem;
+  line-height: 1.25;
+  color: #0f172a;
+}
+
+.NotionEditor-prose h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 1rem 0 0.45rem;
+  line-height: 1.3;
+  color: #0f172a;
+}
+
+.NotionEditor-prose h3 {
+  font-size: 1.12rem;
+  font-weight: 700;
+  margin: 0.85rem 0 0.4rem;
+  line-height: 1.35;
+  color: #1e293b;
+}
+
+.NotionEditor-prose p {
+  margin: 0 0 0.75rem;
+}
+
+.NotionEditor-prose ul,
+.NotionEditor-prose ol {
+  padding-left: 1.5rem;
+  margin: 0.4rem 0 0.85rem;
+}
+
+.NotionEditor-prose li {
+  margin-bottom: 0.25rem;
+}
+
+.NotionEditor-prose blockquote {
+  border-left: 4px solid #2563eb;
+  background: #f8fafc;
+  padding: 0.65rem 1rem;
+  margin: 0.75rem 0;
+  border-radius: 0 8px 8px 0;
+  color: #334155;
+}
+
+.NotionEditor-prose pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.NotionEditor-prose code {
+  background: #f1f5f9;
+  color: #be123c;
+  padding: 0.12rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+.NotionEditor-prose pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.NotionEditor-prose hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 1.25rem 0;
+}
+
+.NotionEditor-prose a {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.NotionEditor-prose img {
+  max-width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  margin: 0.75rem auto;
+  display: block;
+}
+
+.NotionEditor-prose table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.85rem 0;
+  table-layout: fixed;
+  overflow: hidden;
+}
+
+.NotionEditor-prose th,
+.NotionEditor-prose td {
+  border: 1px solid #cbd5e1;
+  padding: 0.5rem 0.65rem;
+  vertical-align: top;
+  text-align: left;
+  min-width: 60px;
+}
+
+.NotionEditor-prose th {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.NotionEditor-prose iframe {
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  margin: 0.85rem auto;
+  display: block;
+}
+
+/* Slash Command Menu */
+.NotionEditor-slashMenu {
+  position: absolute;
+  z-index: 50;
+  width: 260px;
+  max-height: 300px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  padding: 0.35rem;
+}
+
+.NotionEditor-slashHeader {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  padding: 0.3rem 0.5rem;
+}
+
+.NotionEditor-slashItem {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 0.42rem 0.55rem;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.NotionEditor-slashItem:hover,
+.NotionEditor-slashItem.is-selected {
+  background: #eff6ff;
+}
+
+.NotionEditor-slashIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #334155;
+  flex-shrink: 0;
+}
+
+.NotionEditor-slashTitle {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.NotionEditor-slashDesc {
+  font-size: 0.69rem;
+  color: #64748b;
+  line-height: 1.2;
+}
+
+/* Floating Bubble Toolbar */
+.NotionEditor-bubbleMenu {
+  position: absolute;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.25rem 0.35rem;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+  transform: translate(-50%, -100%);
+}
+
+.NotionEditor-bubbleBtn {
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.22rem 0.45rem;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.NotionEditor-bubbleBtn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.NotionEditor-bubbleBtn.is-active {
+  background: #2563eb;
+  color: #ffffff;
+}

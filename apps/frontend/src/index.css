@@ -9743,6 +9743,82 @@ textarea {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
+.BlogPage-articleHtml blockquote {
+  border-left: 4px solid #2563eb;
+  background: #f8fafc;
+  padding: 0.75rem 1.1rem;
+  margin: 1.25rem 0;
+  border-radius: 0 8px 8px 0;
+  color: #334155;
+}
+
+.BlogPage-articleHtml pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 1rem 1.15rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.88rem;
+  margin: 1.25rem 0;
+}
+
+.BlogPage-articleHtml code {
+  background: #f1f5f9;
+  color: #be123c;
+  padding: 0.12rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.88em;
+}
+
+.BlogPage-articleHtml pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.BlogPage-articleHtml hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 1.5rem 0;
+}
+
+.BlogPage-articleHtml a {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.BlogPage-articleHtml table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  display: block;
+  overflow-x: auto;
+}
+
+.BlogPage-articleHtml th,
+.BlogPage-articleHtml td {
+  border: 1px solid #cbd5e1;
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+}
+
+.BlogPage-articleHtml th {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.BlogPage-articleHtml iframe {
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  display: block;
+  margin: 1.5rem auto;
+}
+
 .ContactCTA-figmaCard {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -10703,6 +10779,56 @@ textarea {
 
 .ContactCTA-btnSecondary:hover {
   background: rgba(255, 255, 255, 0.25);
+}
+
+/* --- Full-Page Article Reader --- */
+.BlogPage-fullReader {
+  background: #ffffff;
+  min-height: 75vh;
+  padding: 6.5rem 1.5rem 4.5rem;
+}
+
+.BlogPage-fullReaderContainer {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.BlogPage-fullReaderTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.BlogPage-fullReaderBackBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.BlogPage-fullReaderBackBtn:hover {
+  background: #f1f5f9;
+}
+
+.BlogPage-fullReaderTitle {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #0f172a;
+  margin: 0.75rem 0 1.25rem;
 }
 
 /* --- Reader Modal --- */

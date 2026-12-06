@@ -67,11 +67,22 @@ export const sanitizeAndFormatArticleHtml = (rawHtml) => {
   if (!rawHtml) return '';
   let html = String(rawHtml);
 
-  // Strip dangerous tags and inline event handlers
+  // Strip dangerous tags and inline event handlers (allow trusted YouTube/Vimeo embeds only)
   html = html
     .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
     .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
-    .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '')
+    .replace(
+      /<iframe\b([^>]*)>(?:[\s\S]*?)<\/iframe>/gi,
+      (match, attrs) => {
+        const srcMatch = attrs.match(/\ssrc\s*=\s*(['"])([^'"]+)\1/i);
+        const src = srcMatch?.[2] || '';
+        const isTrustedVideo =
+          /^https:\/\/(?:www\.)?(?:youtube\.com|youtube-nocookie\.com)\/embed\/[a-zA-Z0-9_-]+/i.test(
+            src
+          ) || /^https:\/\/player\.vimeo\.com\/video\/\d+/i.test(src);
+        return isTrustedVideo ? match : '';
+      }
+    )
     .replace(/\son\w+\s*=\s*(['"]).*?\1/gi, '')
     .replace(/javascript:/gi, '');
 
