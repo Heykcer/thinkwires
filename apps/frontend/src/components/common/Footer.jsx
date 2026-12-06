@@ -208,22 +208,22 @@ const Footer = () => {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/industries/bfsi-and-fintech" className={'Footer-linkItem'}>
+                  <Link to="/industries/bfsi" className={'Footer-linkItem'}>
                     BFSI &amp; Fintech
                   </Link>
                 </li>
                 <li>
-                  <Link to="/industries/healthcare-and-life-sciences" className={'Footer-linkItem'}>
+                  <Link to="/industries/healthcare-life-sciences" className={'Footer-linkItem'}>
                     Healthcare &amp; Life Sciences
                   </Link>
                 </li>
                 <li>
-                  <Link to="/industries/engineering-and-telecom" className={'Footer-linkItem'}>
+                  <Link to="/industries/telecommunications" className={'Footer-linkItem'}>
                     Engineering &amp; Telecom
                   </Link>
                 </li>
                 <li>
-                  <Link to="/industries/e-commerce-and-retail" className={'Footer-linkItem'}>
+                  <Link to="/industries/retail-ecommerce" className={'Footer-linkItem'}>
                     E-Commerce &amp; Retail
                   </Link>
                 </li>

@@ -626,8 +626,9 @@ router.get('/bench/dossier/:id', benchDossierLimiter, async (req, res) => {
   try {
     const { id } = req.params;
 
-    // Issue #203: Reject raw database ObjectIds on public bench endpoint to prevent BOLA / candidate record scraping
-    if (mongoose.isValidObjectId(id)) {
+    // Issue #203: Reject raw 24-hex database ObjectIds on public bench endpoint to prevent BOLA / candidate record scraping.
+    // Note: mongoose.isValidObjectId() returns true for any 12-character string (e.g. TW-BENCH-884), so match 24-hex explicitly.
+    if (/^[a-f0-9]{24}$/i.test(id)) {
       return res.status(400).json({
         success: false,
         error:

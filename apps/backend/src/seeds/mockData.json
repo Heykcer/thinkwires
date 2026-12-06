@@ -1351,7 +1351,7 @@
           "FPGA Hardware Engineers"
         ],
         "podsDeployed": "16+",
-        "bgImage": "https://images.unsplash.com/photo-1517976487507-5b3b11329241?auto=format&fit=crop&w=1200&q=80"
+        "bgImage": "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80"
       }
     ],
     "featureComparison": {
@@ -5006,7 +5006,7 @@
       "heroTagline": "Mission-Critical Engineering. Avionics Integrity. ITAR-Compliant Talent.",
       "shortDesc": "DO-178C avionics software, air-gapped SCADA telemetries, and ITAR-cleared aerospace engineering units.",
       "fullDesc": "Supporting advanced engineering and mission-critical innovation through specialized talent and technical expertise. We help organizations strengthen engineering capabilities, advance technological development, and pursue operational excellence in demanding, zero-failure environments.",
-      "bgImage": "https://images.unsplash.com/photo-1517976487507-5b3b11329241?auto=format&fit=crop&w=1200&q=80",
+      "bgImage": "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80",
       "icon": "shield",
       "badgeText": "ITAR / DO-178C Cleared",
       "badgeColor": "rgba(15, 23, 42, 0.25)",

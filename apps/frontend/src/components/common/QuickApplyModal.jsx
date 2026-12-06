@@ -719,7 +719,7 @@ const QuickApplyModal = ({ isOpen, onClose, jobData = {}, roleTitle = '' }) => {
 
             {/* Candidate Note */}
             <div className="ApplyModal-fieldGroup" style={{ marginTop: '0.75rem' }}>
-              <label htmlFor="quick-apply-candidatenote">Candidate Note</label>
+              <label htmlFor="quick-apply-candidatenote">Candidate Note (Optional)</label>
               <textarea
                 id="quick-apply-candidatenote"
                 name="candidateNote"
@@ -780,27 +780,6 @@ const QuickApplyModal = ({ isOpen, onClose, jobData = {}, roleTitle = '' }) => {
                 </div>
               </div>
             )}
-
-            {/* Brief Pitch / Note */}
-            <div className="ApplyModal-fieldGroup">
-              <label htmlFor="quick-apply-note">Brief Candidate Note (Optional)</label>
-              <textarea
-                id="quick-apply-note"
-                rows="2"
-                placeholder="Highlight your current role, salary expectations, or portfolio links..."
-                value={candidateNote}
-                onChange={(e) => setCandidateNote(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '0.625rem 0.875rem',
-                  borderRadius: '6px',
-                  border: '1px solid #cbd5e1',
-                  fontFamily: 'inherit',
-                  fontSize: '0.875rem',
-                  resize: 'vertical',
-                }}
-              />
-            </div>
 
             {/* Consent Box */}
             <div className="ApplyModal-termsBox">
