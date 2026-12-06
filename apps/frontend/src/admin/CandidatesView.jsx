@@ -622,6 +622,20 @@ const CandidatesView = () => {
                       </td>
                       <td data-label="Actions" style={{ textAlign: 'right' }}>
                         <div className="tw-action-btn-group" style={{ justifyContent: 'flex-end', alignItems: 'center' }}>
+                          {(cand.resumeUrl || cand.resumeKey) && (
+                            <button
+                              type="button"
+                              className="tw-action-icon-btn"
+                              onClick={() =>
+                                adminApi
+                                  .openCandidateResume(cand.resumeUrl || cand.resumeKey)
+                                  .catch((err) => showToast(err.message))
+                              }
+                              title="View Candidate Resume"
+                            >
+                              <DownloadIcon size={14} />
+                            </button>
+                          )}
                           <button
                             className="tw-action-icon-btn"
                             onClick={() => setSelectedCandidate(cand)}

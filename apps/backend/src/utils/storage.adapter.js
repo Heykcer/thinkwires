@@ -218,15 +218,21 @@ export class StorageService {
    * @param {number} expiresIn Expiration in seconds (default: 15 minutes)
    * @returns {Promise<string>}
    */
-  async getPresignedDownloadUrl(filename, folder = 'resumes', expiresIn = 900) {
+  async getPresignedDownloadUrl(
+    filename,
+    folder = 'resumes',
+    expiresIn = 900,
+    disposition = 'attachment'
+  ) {
     const safeName = this.sanitizeFilename(filename);
     const key = `${folder}/${safeName}`;
+    const safeDisposition = disposition === 'inline' ? 'inline' : 'attachment';
 
     if (this.driver === 's3' && this.s3Client) {
       const command = new GetObjectCommand({
         Bucket: this.bucket,
         Key: key,
-        ResponseContentDisposition: `attachment; filename="${safeName}"`,
+        ResponseContentDisposition: `${safeDisposition}; filename="${safeName}"`,
       });
       return await getSignedUrl(this.s3Client, command, { expiresIn });
     }

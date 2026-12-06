@@ -1700,10 +1700,12 @@ export const downloadResume = async (req, res) => {
     }
 
     if (storageService.driver === 's3') {
+      const disposition = req.query?.inline === 'true' ? 'inline' : 'attachment';
       const presignedUrl = await storageService.getPresignedDownloadUrl(
         safeFilename,
         'resumes',
-        900
+        900,
+        disposition
       );
       const isJsonRequested =
         req.path.includes('/resume-url') ||
