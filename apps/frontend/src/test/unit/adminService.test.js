@@ -224,5 +224,33 @@ describe('adminService Security & Session Management (Unit Tests)', () => {
       expect(isAdminAuthenticated()).toBe(false);
       expect(getAdminUser()).toBeNull();
     });
+
+    it('handles HTTP 405 empty responses on login without JSON parse crash', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: false,
+        status: 405,
+        json: async () => {
+          throw new SyntaxError('Unexpected end of JSON input');
+        },
+        text: async () => '',
+      });
+
+      await expect(
+        adminApi.login('superadmin@thinkwires.com', 'SecurePassword123!')
+      ).rejects.toThrow(/HTTP 405/i);
+    });
+
+    it('handles non-JSON HTML responses on getMe without throwing SyntaxError', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => {
+          throw new SyntaxError("Unexpected token '<'");
+        },
+        text: async () => '<!doctype html><html></html>',
+      });
+
+      await expect(adminApi.getMe()).rejects.toThrow(/non-JSON response/i);
+    });
   });
 });
