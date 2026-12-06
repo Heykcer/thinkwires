@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import request from 'supertest';
+import mongoose from 'mongoose';
 import app from '../../app.js';
 import { getAdminAuthCookie } from '../test-helper.js';
 import { StorageService } from '../../utils/storage.adapter.js';
 import articlesStore from '../../utils/articlesStore.js';
+import Article from '../../models/article.mongo.model.js';
 
 // Minimal valid magic-byte buffers for PNG, JPEG, WebP
 const PNG_HEADER = Buffer.from([
@@ -253,6 +255,50 @@ describe('CMS Blog Image Upload & Article Publishing (413 Remediation)', () => {
       expect(publicRes.body[0].slug).toBe(slug);
 
       await articlesStore.deleteArticle(slug);
+    });
+
+    it('passes valid Mongoose Article schema payload without string id -> _id ObjectId cast failure', async () => {
+      const slug = `mongoose-schema-test-${Date.now()}`;
+      const origReadyState = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
+      Object.defineProperty(mongoose.connection, 'readyState', {
+        configurable: true,
+        get: () => 1,
+      });
+
+      vi.spyOn(Article, 'findOne').mockReturnValue({ lean: async () => null });
+      vi.spyOn(Article, 'updateMany').mockResolvedValue({});
+      vi.spyOn(Article, 'updateOne').mockResolvedValue({});
+      vi.spyOn(Article, 'findOneAndUpdate').mockResolvedValue(null);
+      const createSpy = vi.spyOn(Article, 'create').mockImplementation(async (payload) => {
+        const doc = new Article(payload);
+        const validationErr = doc.validateSync();
+        if (validationErr) throw validationErr;
+        return { toObject: () => doc.toObject() };
+      });
+
+      try {
+        const created = await articlesStore.createArticle({
+          title: 'Mongoose Schema Validation Test',
+          slug,
+          summary: 'Validates _id ObjectId is not overwritten by string id.',
+          body: '<p>Clean article content</p>',
+          featuredImageUrl: 'https://cdn.example.com/cms/cover.webp',
+          featured: true,
+          status: 'published',
+        });
+
+        expect(created.slug).toBe(slug);
+        expect(createSpy).toHaveBeenCalledTimes(1);
+        const passedPayload = createSpy.mock.calls[0][0];
+        expect(passedPayload.id).toBeUndefined();
+        expect(passedPayload._id).toBeUndefined();
+        expect(passedPayload.articleId).toMatch(/^art_/);
+      } finally {
+        if (origReadyState) {
+          Object.defineProperty(mongoose.connection, 'readyState', origReadyState);
+        }
+        await articlesStore.deleteArticle(slug).catch(() => {});
+      }
     });
   });
 });

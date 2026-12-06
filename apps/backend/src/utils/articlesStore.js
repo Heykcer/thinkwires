@@ -621,7 +621,8 @@ export const createArticle = async (data, user = null) => {
   };
 
   if (isMongoActive()) {
-    const createdDoc = await Article.create(newArticle);
+    const { id: _omitId, _id: _omitMongoId, ...mongoPayload } = newArticle;
+    const createdDoc = await Article.create(mongoPayload);
     const createdObj = createdDoc.toObject();
     newArticle._id = createdObj._id;
   }
@@ -748,7 +749,8 @@ export const updateArticle = async (idOrSlug, updates) => {
 
   if (isMongoActive()) {
     const query = { $and: [buildIdOrSlugQuery(idOrSlug), { isDeleted: { $ne: true } }] };
-    const saved = await Article.findOneAndUpdate(query, updates, { new: true }).lean();
+    const { id: _omitId, _id: _omitMongoId, ...mongoUpdates } = updates;
+    const saved = await Article.findOneAndUpdate(query, mongoUpdates, { new: true }).lean();
     if (saved) {
       updatedRecord = { ...saved, id: saved.articleId || saved.slug || String(saved._id) };
     }
