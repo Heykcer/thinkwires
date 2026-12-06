@@ -38057,10 +38057,6 @@ body {
     min-height: 400px;
   }
 
-  .TW-BenefitsGrid-container {
-    grid-template-columns: 1fr;
-  }
-
   .TW-Gal-span-featured,
   .TW-Gal-span-tall,
   .TW-Gal-span-standard,
