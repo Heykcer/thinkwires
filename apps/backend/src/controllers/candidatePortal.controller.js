@@ -1635,7 +1635,7 @@ export const downloadResume = async (req, res) => {
               'Access denied: CMS Administrators are restricted from viewing candidate resumes (RBAC_CMS_ADMIN_RESTRICTED).',
           });
         }
-        if (['superadmin', 'admin'].includes(role)) {
+        if (['superadmin', 'admin', 'manpower_admin', 'hr_admin', 'recruiter'].includes(role)) {
           isAdmin = true;
         }
       } catch {
