@@ -22,7 +22,8 @@ export const fetchArticles = createAsyncThunk(
 
       const queryString = queryParams.toString();
       const response = await fetch(
-        `${API_BASE}/articles${queryString ? `?${queryString}` : ''}`
+        `${API_BASE}/articles${queryString ? `?${queryString}` : ''}`,
+        { cache: 'no-cache' }
       );
       if (!response.ok) throw new Error('Network response was not ok');
       return await response.json();
@@ -36,7 +37,9 @@ export const fetchFeaturedArticle = createAsyncThunk(
   'blog/fetchFeaturedArticle',
   async () => {
     try {
-      const response = await fetch(`${API_BASE}/articles/featured`);
+      const response = await fetch(`${API_BASE}/articles/featured`, {
+        cache: 'no-cache',
+      });
       if (!response.ok) throw new Error('Network response was not ok');
       return await response.json();
     } catch (err) {

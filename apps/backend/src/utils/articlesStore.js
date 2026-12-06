@@ -139,6 +139,29 @@ for (const art of initialMockArticles) {
 // Master in-memory articles collection
 export let inMemoryArticles = Array.from(seedMap.values());
 
+const getArticleTimestamp = (art) => {
+  if (!art) return 0;
+  const candidates = [art.publishedAt, art.createdAt, art.updatedAt];
+  for (const val of candidates) {
+    if (!val) continue;
+    const ts = val instanceof Date ? val.getTime() : Date.parse(String(val));
+    if (Number.isFinite(ts) && ts > 0) {
+      return ts;
+    }
+  }
+  return 0;
+};
+
+const sortArticlesByNewest = (list = []) =>
+  [...list].sort((a, b) => getArticleTimestamp(b) - getArticleTimestamp(a));
+
+const buildIdOrSlugQuery = (idOrSlug) => {
+  const isObjectId = mongoose.isValidObjectId(idOrSlug);
+  return isObjectId
+    ? { $or: [{ _id: idOrSlug }, { slug: idOrSlug }, { articleId: idOrSlug }] }
+    : { $or: [{ slug: idOrSlug }, { articleId: idOrSlug }] };
+};
+
 /**
  * Get all published articles with search and category filters.
  * In MongoDB mode: queries MongoDB.
@@ -155,14 +178,14 @@ export const getAllArticles = async ({ q, category, status = 'published' } = {})
           : { status, isDeleted: { $ne: true } };
       const dbArticles = await Article.find(query)
         .select('-body -content')
-        .sort({ publishedAt: -1, createdAt: -1 })
-        .limit(50)
+        .sort({ createdAt: -1, updatedAt: -1 })
+        .limit(200)
         .lean();
 
       if (dbArticles && dbArticles.length > 0) {
         source = dbArticles.map((a) => ({
           ...a,
-          id: a.articleId || a.slug || a._id,
+          id: a.articleId || a.slug || String(a._id),
         }));
       }
     } catch (err) {
@@ -177,7 +200,7 @@ export const getAllArticles = async ({ q, category, status = 'published' } = {})
       : inMemoryArticles.filter((a) => a.status === status);
   }
 
-  let filtered = [...source];
+  let filtered = sortArticlesByNewest(source);
 
   if (q && q.trim() !== '') {
     const query = q.trim().toLowerCase();
@@ -219,29 +242,34 @@ export const getAllArticles = async ({ q, category, status = 'published' } = {})
 export const getFeaturedArticle = async () => {
   if (isMongoActive()) {
     try {
-      // 1. Check for explicitly featured article
-      let feat = await Article.findOne({
+      // 1. Check for explicitly featured published articles (sorted accurately by Date timestamp)
+      const featuredList = await Article.find({
         featured: true,
         status: 'published',
         isDeleted: { $ne: true },
       })
-        .sort({ publishedAt: -1, createdAt: -1 })
+        .sort({ createdAt: -1, updatedAt: -1 })
+        .limit(20)
         .lean();
+
+      let feat = featuredList.length > 0 ? sortArticlesByNewest(featuredList)[0] : null;
 
       // 2. Fallback: return the latest published article if none is marked featured
       if (!feat) {
-        feat = await Article.findOne({
+        const publishedList = await Article.find({
           status: 'published',
           isDeleted: { $ne: true },
         })
-          .sort({ publishedAt: -1, createdAt: -1 })
+          .sort({ createdAt: -1, updatedAt: -1 })
+          .limit(50)
           .lean();
+        feat = publishedList.length > 0 ? sortArticlesByNewest(publishedList)[0] : null;
       }
 
       if (feat) {
         return {
           ...feat,
-          id: feat.articleId || feat.slug || feat._id,
+          id: feat.articleId || feat.slug || String(feat._id),
           imageUrl: feat.featuredImageUrl || feat.imageUrl || '/images/about-philosophy.jpg',
         };
       }
@@ -251,7 +279,9 @@ export const getFeaturedArticle = async () => {
   }
 
   // In-memory fallback
-  const published = inMemoryArticles.filter((a) => a.status === 'published');
+  const published = sortArticlesByNewest(
+    inMemoryArticles.filter((a) => a.status === 'published')
+  );
   const feat = published.find((a) => a.featured === true);
   if (feat) {
     return feat;
@@ -482,12 +512,32 @@ export const createArticle = async (data, user = null) => {
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9-_]/g, '-')
-    .replace(/-+/g, '-');
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '') || `article-${Date.now()}`;
 
-  // Check for duplicate slug
-  const duplicate = inMemoryArticles.some((a) => a.slug === cleanSlug);
-  if (duplicate) {
-    throw new Error(`An article with the web address '${cleanSlug}' already exists.`);
+  // Check for duplicate slug in memory or active MongoDB documents
+  const duplicateInMem = inMemoryArticles.some((a) => a.slug === cleanSlug);
+  if (duplicateInMem) {
+    const err = new Error(`An article with the web address '${cleanSlug}' already exists.`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  if (isMongoActive()) {
+    const existingDb = await Article.findOne({ slug: cleanSlug }).lean();
+    if (existingDb) {
+      if (existingDb.isDeleted) {
+        // Release unique slug from soft-deleted record so authors can reuse clean slugs
+        await Article.updateOne(
+          { _id: existingDb._id },
+          { $set: { slug: `${cleanSlug}-deleted-${Date.now()}` } }
+        );
+      } else {
+        const err = new Error(`An article with the web address '${cleanSlug}' already exists.`);
+        err.statusCode = 409;
+        throw err;
+      }
+    }
   }
 
   const tagsArray = Array.isArray(tags)
@@ -517,7 +567,8 @@ export const createArticle = async (data, user = null) => {
       .toUpperCase();
 
   const isFeatured = Boolean(featured);
-  const isPublished = status === 'published';
+  const resolvedStatus = status || 'published';
+  const isPublished = resolvedStatus === 'published';
 
   // If this article is marked featured, un-feature older featured articles
   if (isFeatured) {
@@ -525,11 +576,7 @@ export const createArticle = async (data, user = null) => {
       a.featured = false;
     });
     if (isMongoActive()) {
-      try {
-        await Article.updateMany({ featured: true }, { $set: { featured: false } });
-      } catch (err) {
-        console.warn('[ArticlesStore] Un-feature MongoDB warning:', err.message);
-      }
+      await Article.updateMany({ featured: true }, { $set: { featured: false } });
     }
   }
 
@@ -538,10 +585,13 @@ export const createArticle = async (data, user = null) => {
     readTime || `${Math.max(2, Math.ceil(wordCount / 150))} min read`;
 
   const coverImage = featuredImageUrl || '/images/about-philosophy.jpg';
+  const nowTs = Date.now();
+  const generatedId = `art_${nowTs}`;
+  const nowIso = new Date(nowTs).toISOString();
 
   const newArticle = {
-    id: `art_${Date.now()}`,
-    articleId: `art_${Date.now()}`,
+    id: generatedId,
+    articleId: generatedId,
     title: title.trim(),
     slug: cleanSlug,
     summary: summary.trim(),
@@ -564,22 +614,20 @@ export const createArticle = async (data, user = null) => {
     readTime: calculatedReadTime,
     viewsCount: 0,
     featured: isFeatured,
-    status: status || 'published',
-    publishedAt: isPublished ? new Date().toISOString() : null,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    status: resolvedStatus,
+    publishedAt: isPublished ? nowIso : null,
+    createdAt: nowIso,
+    updatedAt: nowIso,
   };
 
-  // Add to the front of in-memory list
-  inMemoryArticles.unshift(newArticle);
-
   if (isMongoActive()) {
-    try {
-      await Article.create(newArticle);
-    } catch (err) {
-      console.warn('[ArticlesStore] MongoDB create warning:', err.message);
-    }
+    const createdDoc = await Article.create(newArticle);
+    const createdObj = createdDoc.toObject();
+    newArticle._id = createdObj._id;
   }
+
+  // Add to the front of in-memory list after persistent write succeeds
+  inMemoryArticles.unshift(newArticle);
 
   return newArticle;
 };
@@ -596,7 +644,7 @@ export const updateArticle = async (idOrSlug, updates) => {
     updates.content = normalizeArticleBody(updates.content);
   }
 
-  const idx = inMemoryArticles.findIndex(
+  let idx = inMemoryArticles.findIndex(
     (a) =>
       a.id === idOrSlug ||
       a.articleId === idOrSlug ||
@@ -604,9 +652,17 @@ export const updateArticle = async (idOrSlug, updates) => {
       String(a._id) === idOrSlug
   );
 
-  if (idx === -1) {
+  let dbRecord = null;
+  if (isMongoActive()) {
+    const query = { $and: [buildIdOrSlugQuery(idOrSlug), { isDeleted: { $ne: true } }] };
+    dbRecord = await Article.findOne(query).lean();
+  }
+
+  if (idx === -1 && !dbRecord) {
     throw new Error('Article not found.');
   }
+
+  const baseArticle = idx !== -1 ? inMemoryArticles[idx] : dbRecord;
 
   if (updates.tags && typeof updates.tags === 'string') {
     updates.tags = updates.tags
@@ -622,7 +678,7 @@ export const updateArticle = async (idOrSlug, updates) => {
     updates.authorRole !== undefined ||
     updates.authorAvatar !== undefined
   ) {
-    const currentAuthor = inMemoryArticles[idx].author || {};
+    const currentAuthor = baseArticle.author || {};
     const authorObj =
       typeof updates.author === 'object' && updates.author !== null
         ? updates.author
@@ -666,14 +722,10 @@ export const updateArticle = async (idOrSlug, updates) => {
       if (i !== idx) a.featured = false;
     });
     if (isMongoActive()) {
-      try {
-        await Article.updateMany(
-          { featured: true, slug: { $ne: inMemoryArticles[idx].slug } },
-          { $set: { featured: false } }
-        );
-      } catch (err) {
-        console.warn('[ArticlesStore] Un-feature MongoDB warning:', err.message);
-      }
+      await Article.updateMany(
+        { featured: true, slug: { $ne: baseArticle.slug } },
+        { $set: { featured: false } }
+      );
     }
   }
 
@@ -683,28 +735,26 @@ export const updateArticle = async (idOrSlug, updates) => {
   }
 
   // Handle publishing date
-  if (updates.status === 'published' && !inMemoryArticles[idx].publishedAt) {
+  if (updates.status === 'published' && !baseArticle.publishedAt) {
     updates.publishedAt = new Date().toISOString();
   }
 
   updates.updatedAt = new Date().toISOString();
 
-  inMemoryArticles[idx] = { ...inMemoryArticles[idx], ...updates };
+  let updatedRecord = { ...baseArticle, ...updates };
+  if (idx !== -1) {
+    inMemoryArticles[idx] = updatedRecord;
+  }
 
   if (isMongoActive()) {
-    try {
-      const isObjectId = mongoose.isValidObjectId(idOrSlug);
-      const query = isObjectId
-        ? { $or: [{ _id: idOrSlug }, { slug: idOrSlug }, { articleId: idOrSlug }] }
-        : { $or: [{ slug: idOrSlug }, { articleId: idOrSlug }] };
-
-      await Article.findOneAndUpdate(query, updates, { new: true });
-    } catch (err) {
-      console.warn('[ArticlesStore] MongoDB update warning:', err.message);
+    const query = { $and: [buildIdOrSlugQuery(idOrSlug), { isDeleted: { $ne: true } }] };
+    const saved = await Article.findOneAndUpdate(query, updates, { new: true }).lean();
+    if (saved) {
+      updatedRecord = { ...saved, id: saved.articleId || saved.slug || String(saved._id) };
     }
   }
 
-  return inMemoryArticles[idx];
+  return updatedRecord;
 };
 
 /**
@@ -719,38 +769,52 @@ export const togglePublishArticle = async (idOrSlug) => {
       String(a._id) === idOrSlug
   );
 
-  if (idx === -1) {
+  let dbRecord = null;
+  if (isMongoActive()) {
+    const query = { $and: [buildIdOrSlugQuery(idOrSlug), { isDeleted: { $ne: true } }] };
+    dbRecord = await Article.findOne(query).lean();
+  }
+
+  if (idx === -1 && !dbRecord) {
     throw new Error('Article not found.');
   }
 
-  const currentStatus = inMemoryArticles[idx].status;
+  const baseArticle = idx !== -1 ? inMemoryArticles[idx] : dbRecord;
+  const currentStatus = baseArticle.status;
   const newStatus = currentStatus === 'published' ? 'draft' : 'published';
+  const nextUpdatedAt = new Date().toISOString();
+  const nextPublishedAt =
+    newStatus === 'published' && !baseArticle.publishedAt
+      ? nextUpdatedAt
+      : baseArticle.publishedAt;
 
-  inMemoryArticles[idx].status = newStatus;
-  inMemoryArticles[idx].updatedAt = new Date().toISOString();
-
-  if (newStatus === 'published' && !inMemoryArticles[idx].publishedAt) {
-    inMemoryArticles[idx].publishedAt = new Date().toISOString();
+  if (idx !== -1) {
+    inMemoryArticles[idx].status = newStatus;
+    inMemoryArticles[idx].updatedAt = nextUpdatedAt;
+    inMemoryArticles[idx].publishedAt = nextPublishedAt;
   }
 
-  if (isMongoActive()) {
-    try {
-      const isObjectId = mongoose.isValidObjectId(idOrSlug);
-      const query = isObjectId
-        ? { $or: [{ _id: idOrSlug }, { slug: idOrSlug }, { articleId: idOrSlug }] }
-        : { $or: [{ slug: idOrSlug }, { articleId: idOrSlug }] };
+  let updatedArticle = idx !== -1
+    ? inMemoryArticles[idx]
+    : { ...baseArticle, status: newStatus, updatedAt: nextUpdatedAt, publishedAt: nextPublishedAt };
 
-      await Article.findOneAndUpdate(query, {
+  if (isMongoActive()) {
+    const query = { $and: [buildIdOrSlugQuery(idOrSlug), { isDeleted: { $ne: true } }] };
+    const saved = await Article.findOneAndUpdate(
+      query,
+      {
         status: newStatus,
-        publishedAt: inMemoryArticles[idx].publishedAt,
-        updatedAt: inMemoryArticles[idx].updatedAt,
-      });
-    } catch (err) {
-      console.warn('[ArticlesStore] MongoDB toggle publish warning:', err.message);
+        publishedAt: nextPublishedAt,
+        updatedAt: nextUpdatedAt,
+      },
+      { new: true }
+    ).lean();
+    if (saved) {
+      updatedArticle = { ...saved, id: saved.articleId || saved.slug || String(saved._id) };
     }
   }
 
-  return { article: inMemoryArticles[idx], newStatus };
+  return { article: updatedArticle, newStatus };
 };
 
 /**
@@ -765,26 +829,24 @@ export const deleteArticle = async (idOrSlug) => {
       String(a._id) === idOrSlug
   );
 
-  if (idx === -1) {
+  let dbRecord = null;
+  if (isMongoActive()) {
+    const query = { $and: [buildIdOrSlugQuery(idOrSlug), { isDeleted: { $ne: true } }] };
+    dbRecord = await Article.findOne(query).lean();
+  }
+
+  if (idx === -1 && !dbRecord) {
     throw new Error('Article not found.');
   }
 
-  const deleted = inMemoryArticles.splice(idx, 1)[0];
+  const deleted = idx !== -1 ? inMemoryArticles.splice(idx, 1)[0] : dbRecord;
 
   if (isMongoActive()) {
-    try {
-      const isObjectId = mongoose.isValidObjectId(idOrSlug);
-      const query = isObjectId
-        ? { $or: [{ _id: idOrSlug }, { slug: idOrSlug }, { articleId: idOrSlug }] }
-        : { $or: [{ slug: idOrSlug }, { articleId: idOrSlug }] };
-
-      // Soft-delete article record (SEC-DB-04)
-      await Article.findOneAndUpdate(query, {
-        $set: { isDeleted: true, deletedAt: new Date() },
-      });
-    } catch (err) {
-      console.warn('[ArticlesStore] MongoDB delete warning:', err.message);
-    }
+    const query = { $and: [buildIdOrSlugQuery(idOrSlug), { isDeleted: { $ne: true } }] };
+    // Soft-delete article record (SEC-DB-04)
+    await Article.findOneAndUpdate(query, {
+      $set: { isDeleted: true, deletedAt: new Date() },
+    });
   }
 
   return deleted;
