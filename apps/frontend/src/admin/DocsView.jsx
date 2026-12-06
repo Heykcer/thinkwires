@@ -739,14 +739,7 @@ const DocsView = () => {
       </div>
 
       {/* Main Grid: Left Navigation Sidebar & Right Content Panel */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '320px 1fr',
-          gap: '24px',
-          alignItems: 'start',
-        }}
-      >
+      <div className="tw-docs-split">
         {/* Left Documentation Index */}
         <div
           style={{
@@ -1266,13 +1259,7 @@ const DocsView = () => {
               </div>
 
               {/* Models & Security Specs */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '1fr 1fr',
-                  gap: '16px',
-                }}
-              >
+              <div className="tw-docs-two-col">
                 <div
                   style={{
                     background: 'var(--tw-bg)',

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { adminApi } from './adminService';
 import { PlusIcon, TrashIcon, CloseIcon, AlertCircleIcon } from './AdminIcons';
+import fallbackLogo from '../assets/logo/logo.png';
 
 const MediaLibrary = () => {
   const { showToast, activeRole } = useOutletContext();
@@ -158,8 +159,10 @@ const MediaLibrary = () => {
                   src={item.fileUrl}
                   alt={item.altText || item.title}
                   onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = '/assets/logo-BAtHwehS.png';
+                    if (e.currentTarget.dataset.fallbackApplied) return;
+                    e.currentTarget.dataset.fallbackApplied = '1';
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = fallbackLogo;
                   }}
                 />
               </div>

@@ -360,7 +360,9 @@ const AdminDashboard = () => {
                 <YAxis
                   stroke="#64748B"
                   fontSize={12}
-                  tickFormatter={(v) => `$${v / 1000}k`}
+                  tickFormatter={(v) =>
+                  v >= 1000 ? `$${Math.round(v / 1000)}k` : `$${Math.round(v)}`
+                }
                 />
                 <Tooltip
                   formatter={(value) => [`$${value.toLocaleString()}`, '']}

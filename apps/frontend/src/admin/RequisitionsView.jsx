@@ -59,6 +59,15 @@ const RequisitionsView = () => {
 
   // Modals
   const [createModalOpen, setCreateModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!createModalOpen) return undefined;
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setCreateModalOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [createModalOpen]);
   const [editingReq, setEditingReq] = useState(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
   const [matchModalRequisition, setMatchModalRequisition] = useState(null);
@@ -654,7 +663,7 @@ const RequisitionsView = () => {
                 onChange={(e) => setSearch(e.target.value)}
                 onSelect={(skill) => setSearch(skill)}
                 wrapperClassName="tw-filter-search-wrap"
-                style={{ width: '100%', paddingLeft: '2rem' }}
+                style={{ width: '100%', paddingLeft: '2.35rem' }}
               />
               <span
                 style={{

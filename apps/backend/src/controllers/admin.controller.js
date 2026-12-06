@@ -4412,7 +4412,10 @@ export const getCmsStats = async (req, res) => {
         ? annList
         : inMemoryData.announcements.filter((a) => a.status === 'published');
 
-      recentUpdates = [...recentPages, ...recentArts]
+      recentUpdates = [
+        ...recentPages.map((p) => ({ ...p, _contentType: 'Website Page' })),
+        ...recentArts.map((a) => ({ ...a, _contentType: 'Blog Post' })),
+      ]
         .sort(
           (a, b) =>
             new Date(b.updatedAt || b.createdAt) -
@@ -4422,7 +4425,7 @@ export const getCmsStats = async (req, res) => {
         .map((item) => ({
           id: item.id || item._id,
           title: item.title,
-          type: item.slug && item.body ? 'Blog Article' : 'Website Page',
+          type: item._contentType || (item.author ? 'Blog Post' : 'Website Page'),
           slug: item.slug,
           status: item.status,
           lastUpdatedBy:
@@ -4447,7 +4450,10 @@ export const getCmsStats = async (req, res) => {
       totalMedia = media.length;
       totalAnnouncements = announcements.length;
 
-      recentUpdates = [...pages, ...articles]
+      recentUpdates = [
+        ...pages.map((p) => ({ ...p, _contentType: 'Website Page' })),
+        ...articles.map((a) => ({ ...a, _contentType: 'Blog Post' })),
+      ]
         .sort(
           (a, b) =>
             new Date(b.updatedAt || b.createdAt) -
@@ -4457,7 +4463,7 @@ export const getCmsStats = async (req, res) => {
         .map((item) => ({
           id: item.id || item._id,
           title: item.title,
-          type: item.slug && item.body ? 'Blog Article' : 'Website Page',
+          type: item._contentType || (item.author ? 'Blog Post' : 'Website Page'),
           slug: item.slug,
           status: item.status,
           lastUpdatedBy:

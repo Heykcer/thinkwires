@@ -50,8 +50,12 @@ const CmsDashboard = () => {
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <Link to="/admin/cms/pages" className="tw-btn-secondary">
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <Link
+            to="/admin/cms/pages"
+            className="tw-btn-secondary"
+            style={{ textDecoration: 'none' }}
+          >
             Manage Pages
           </Link>
           <Link
@@ -61,6 +65,7 @@ const CmsDashboard = () => {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.45rem',
+              textDecoration: 'none',
             }}
           >
             <EditIcon size={15} />

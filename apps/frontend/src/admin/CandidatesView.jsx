@@ -516,6 +516,15 @@ const CandidatesView = () => {
                                 src={cand.avatarUrl}
                                 alt={cand.name}
                                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                onError={(e) => {
+                                  e.currentTarget.onerror = null;
+                                  e.currentTarget.style.display = 'none';
+                                  if (e.currentTarget.parentElement) {
+                                    e.currentTarget.parentElement.textContent = (
+                                      cand.name?.slice(0, 2) || 'TW'
+                                    ).toUpperCase();
+                                  }
+                                }}
                               />
                             ) : (
                               (cand.name?.slice(0, 2) || 'TW').toUpperCase()
@@ -1001,6 +1010,15 @@ const CandidatesView = () => {
                               src={cand.avatarUrl}
                               alt={cand.name}
                               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.style.display = 'none';
+                                if (e.currentTarget.parentElement) {
+                                  e.currentTarget.parentElement.textContent = (
+                                    cand.name?.slice(0, 2) || 'TW'
+                                  ).toUpperCase();
+                                }
+                              }}
                             />
                           ) : (
                             (cand.name?.slice(0, 2) || 'TW').toUpperCase()
