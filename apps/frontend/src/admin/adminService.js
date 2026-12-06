@@ -909,6 +909,45 @@ export const adminApi = {
     if (!res.ok) throw new Error(json.error || `HTTP error ${res.status}`);
     return json;
   },
+
+  /**
+   * Resolves and opens a candidate resume (handles R2 pre-signed URLs and local streams).
+   */
+  async openCandidateResume(resumeRef) {
+    if (!resumeRef) throw new Error('No resume attached.');
+    const raw = String(resumeRef).trim();
+    if (/^https?:\/\//i.test(raw)) {
+      window.open(raw, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    const filename = raw.split('/').pop();
+    const headers = { Accept: 'application/json' };
+    const adminToken = getAdminToken();
+    if (adminToken) {
+      headers['Authorization'] = `Bearer ${adminToken}`;
+      headers['x-admin-token'] = adminToken;
+    }
+    const res = await fetch(
+      `${getApiBaseUrl()}/candidate/resume/${encodeURIComponent(filename)}?json=true`,
+      { credentials: 'include', headers }
+    );
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || `Failed to open resume (HTTP ${res.status})`);
+    }
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      const data = await res.json();
+      if (data.downloadUrl) {
+        window.open(data.downloadUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      throw new Error('Resume download URL not returned.');
+    }
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    window.open(blobUrl, '_blank', 'noopener,noreferrer');
+  },
 };
 
 export default adminApi;

@@ -892,9 +892,11 @@ const CandidatesView = () => {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
+                            flexWrap: 'wrap',
+                            gap: '0.4rem',
                             borderTop: '1px solid #E2E8F0',
-                            paddingTop: '0.4rem',
-                            marginTop: '0.4rem',
+                            paddingTop: '0.45rem',
+                            marginTop: '0.45rem',
                           }}
                         >
                           <select
@@ -912,6 +914,8 @@ const CandidatesView = () => {
                               border: '1px solid #CBD5E1',
                               backgroundColor: '#FFFFFF',
                               cursor: 'pointer',
+                              minWidth: 0,
+                              maxWidth: '100%',
                             }}
                           >
                             {PIPELINE_STAGES.map((s) => (
@@ -921,7 +925,14 @@ const CandidatesView = () => {
                             ))}
                           </select>
 
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '0.4rem',
+                              flexShrink: 0,
+                            }}
+                          >
                             <button
                               type="button"
                               onClick={() => setEvaluationModalCandidateId(cand.id || cand._id)}
@@ -1437,14 +1448,19 @@ const CandidatesView = () => {
               </div>
 
               {/* Resume download / view link */}
-              {selectedCandidate.resumeUrl && (
+              {(selectedCandidate.resumeUrl || selectedCandidate.resumeKey) && (
                 <div style={{ marginBottom: '1rem' }}>
                   <label className="tw-form-label">Attached Resume</label>
                   <div>
-                    <a
-                      href={selectedCandidate.resumeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        adminApi
+                          .openCandidateResume(
+                            selectedCandidate.resumeUrl || selectedCandidate.resumeKey
+                          )
+                          .catch((err) => showToast(err.message));
+                      }}
                       className="tw-btn-secondary"
                       style={{
                         display: 'inline-flex',
@@ -1452,19 +1468,19 @@ const CandidatesView = () => {
                         gap: '0.45rem',
                         padding: '0.4rem 0.85rem',
                         fontSize: '0.78rem',
-                        textDecoration: 'none',
                         color: '#0F766E',
                         fontWeight: 600,
                         borderRadius: '6px',
                         border: '1px solid #CCFBF1',
                         backgroundColor: '#F0FDFA',
+                        cursor: 'pointer',
                       }}
                     >
                       View Candidate Resume{' '}
                       {selectedCandidate.resumeOriginalName
                         ? `(${selectedCandidate.resumeOriginalName})`
                         : ''}
-                    </a>
+                    </button>
                   </div>
                 </div>
               )}
