@@ -19,14 +19,8 @@ const formatDisplayDate = (dateString) => {
 const BlogCard = ({ article, onReadClick }) => {
   if (!article) return null;
 
-  const telemetry = article.telemetry || {
-    type: 'box-split',
-    label1: 'CONVERSION GAP',
-    value1: '1:47 Ratio',
-    badgeLabel: 'Selective Bias',
-    badgeValue: 'Specialized vs General',
-    boxBg: '#f1f5f9',
-  };
+  const telemetry = article.telemetry || null;
+  const tags = Array.isArray(article.tags) ? article.tags.filter(Boolean).slice(0, 3) : [];
 
   const coverImage = resolveArticleImage(article);
 
@@ -117,73 +111,102 @@ const BlogCard = ({ article, onReadClick }) => {
         {article.excerpt || article.summary}
       </p>
 
-      {/* Dynamic Telemetry Box inside Card */}
-      <div
-        className="FigmaBlogCard-telemetryBox"
-        style={{ backgroundColor: telemetry.boxBg || '#f8fafc' }}
-      >
-        {telemetry.type === 'progress-bar' ? (
-          <div className="FigmaBlogCard-progressWrapper">
-            <div className="FigmaBlogCard-progressHeader">
-              <span className="FigmaBlogCard-telemetryLabel">
-                {telemetry.label1}
-              </span>
-              <span className="FigmaBlogCard-telemetryValue">
-                {telemetry.value1}
-              </span>
-            </div>
-            <div className="FigmaBlogCard-progressBarBg">
-              <div
-                className="FigmaBlogCard-progressBarFill"
-                style={{ width: telemetry.value1 || '72%' }}
-              />
-            </div>
-          </div>
-        ) : telemetry.type === 'chart-trend' ? (
-          <div className="FigmaBlogCard-chartWrapper">
-            <div>
-              <div className="FigmaBlogCard-telemetryLabel">
-                {telemetry.label1}
-              </div>
-              <div
-                className="FigmaBlogCard-telemetryValue"
-                style={{ color: '#ef4444' }}
-              >
-                {telemetry.value1}
-              </div>
-            </div>
-            <svg width="70" height="24" viewBox="0 0 70 24" fill="none">
-              <path
-                d="M2 22 L20 16 L40 10 L68 2"
-                stroke="#2563eb"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-        ) : (
-          <div className="FigmaBlogCard-splitWrapper">
-            <div>
-              <div className="FigmaBlogCard-telemetryLabel">
-                {telemetry.label1}
-              </div>
-              <div className="FigmaBlogCard-telemetryValue">
-                {telemetry.value1}
-              </div>
-            </div>
-            {telemetry.badgeLabel && (
-              <div className="FigmaBlogCard-rightPillBadge">
-                <span className="FigmaBlogCard-rightPillTitle">
-                  {telemetry.badgeLabel}
+      {/* Dynamic Telemetry Box (only when article has telemetry or tags) */}
+      {telemetry ? (
+        <div
+          className="FigmaBlogCard-telemetryBox"
+          style={{ backgroundColor: telemetry.boxBg || '#f8fafc' }}
+        >
+          {telemetry.type === 'progress-bar' ? (
+            <div className="FigmaBlogCard-progressWrapper">
+              <div className="FigmaBlogCard-progressHeader">
+                <span className="FigmaBlogCard-telemetryLabel">
+                  {telemetry.label1}
                 </span>
-                <span className="FigmaBlogCard-rightPillSub">
-                  {telemetry.badgeValue}
+                <span className="FigmaBlogCard-telemetryValue">
+                  {telemetry.value1}
                 </span>
               </div>
-            )}
-          </div>
-        )}
-      </div>
+              <div className="FigmaBlogCard-progressBarBg">
+                <div
+                  className="FigmaBlogCard-progressBarFill"
+                  style={{ width: telemetry.value1 || '72%' }}
+                />
+              </div>
+            </div>
+          ) : telemetry.type === 'chart-trend' ? (
+            <div className="FigmaBlogCard-chartWrapper">
+              <div>
+                <div className="FigmaBlogCard-telemetryLabel">
+                  {telemetry.label1}
+                </div>
+                <div
+                  className="FigmaBlogCard-telemetryValue"
+                  style={{ color: '#ef4444' }}
+                >
+                  {telemetry.value1}
+                </div>
+              </div>
+              <svg width="70" height="24" viewBox="0 0 70 24" fill="none">
+                <path
+                  d="M2 22 L20 16 L40 10 L68 2"
+                  stroke="#2563eb"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+          ) : (
+            <div className="FigmaBlogCard-splitWrapper">
+              <div>
+                <div className="FigmaBlogCard-telemetryLabel">
+                  {telemetry.label1}
+                </div>
+                <div className="FigmaBlogCard-telemetryValue">
+                  {telemetry.value1}
+                </div>
+              </div>
+              {telemetry.badgeLabel && (
+                <div className="FigmaBlogCard-rightPillBadge">
+                  <span className="FigmaBlogCard-rightPillTitle">
+                    {telemetry.badgeLabel}
+                  </span>
+                  <span className="FigmaBlogCard-rightPillSub">
+                    {telemetry.badgeValue}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      ) : tags.length > 0 ? (
+        <div
+          className="FigmaBlogCard-telemetryBox"
+          style={{
+            backgroundColor: '#f8fafc',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '0.4rem',
+            alignItems: 'center',
+          }}
+        >
+          {tags.map((tag) => (
+            <span
+              key={tag}
+              style={{
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                color: '#334155',
+                backgroundColor: '#e2e8f0',
+                padding: '0.2rem 0.55rem',
+                borderRadius: '999px',
+              }}
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      ) : null}
 
       {/* Author Footer */}
       <div className="FigmaBlogCard-footer">
