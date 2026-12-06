@@ -229,5 +229,30 @@ describe('CMS Blog Image Upload & Article Publishing (413 Remediation)', () => {
       // Cleanup created test article
       await articlesStore.deleteArticle(slug);
     });
+
+    it('surfaces newly published articles first in GET /api/articles ahead of older string-dated seed posts', async () => {
+      const slug = `fresh-december-post-${Date.now()}`;
+      const createRes = await request(app)
+        .post('/api/admin/cms/articles')
+        .set('Cookie', cmsAdminCookie)
+        .send({
+          title: 'Fresh December 2026 Engineering Insights',
+          slug,
+          summary: 'Newly published insight that must appear immediately on the public site.',
+          body: 'Detailed engineering insights.',
+          featured: false,
+        });
+
+      expect(createRes.status).toBe(201);
+      expect(createRes.body.article.status).toBe('published');
+      expect(createRes.body.article.publishedAt).toBeTruthy();
+
+      const publicRes = await request(app).get('/api/articles');
+      expect(publicRes.status).toBe(200);
+      expect(Array.isArray(publicRes.body)).toBe(true);
+      expect(publicRes.body[0].slug).toBe(slug);
+
+      await articlesStore.deleteArticle(slug);
+    });
   });
 });

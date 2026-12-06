@@ -10,6 +10,21 @@ import { resolveArticleImage } from '../../utils/blogHelpers';
 
 const getArticleImage = (art) => resolveArticleImage(art);
 
+const formatReportDate = (dateString) => {
+  if (!dateString) return 'Recent';
+  try {
+    const d = new Date(dateString);
+    if (Number.isNaN(d.getTime())) return dateString;
+    return d.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  } catch {
+    return dateString;
+  }
+};
+
 const getAuthorInitials = (author) => {
   if (!author) return 'TW';
   if (author.initials) return author.initials;
@@ -74,13 +89,11 @@ const Reports = () => {
     return [...base, ...base];
   }, [allArticles]);
 
-  // Fetch blog data if idle
+  // Always refresh blog data on mount so newly published CMS articles appear immediately
   useEffect(() => {
-    if (blogStatus === 'idle') {
-      dispatch(fetchArticles());
-      dispatch(fetchFeaturedArticle());
-    }
-  }, [dispatch, blogStatus]);
+    dispatch(fetchArticles());
+    dispatch(fetchFeaturedArticle());
+  }, [dispatch]);
 
   // Deep-link destination for modal reader on Blog page
   const getReportDestination = (article) => {
@@ -241,8 +254,9 @@ const Reports = () => {
               const badgeText =
                 article.badge || article.category || article.tag || 'Insights';
               const readTimeText = article.readTime || '8 min read';
-              const publishDate =
-                article.publishedAt || article.date || 'Aug 2026';
+              const publishDate = formatReportDate(
+                article.publishedAt || article.date || article.createdAt
+              );
               const subCategoryText =
                 article.subCategory || article.category;
               const authorName =

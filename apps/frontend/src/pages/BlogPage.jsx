@@ -351,20 +351,43 @@ const BlogPage = () => {
     dispatch(fetchResearchers());
   }, [dispatch, searchQuery, selectedCategory]);
 
+  const isActiveFeaturedArticle = (art) => {
+    if (!art || !featuredArticle) return false;
+    if (featuredArticle.slug && art.slug && art.slug === featuredArticle.slug) {
+      return true;
+    }
+    if (featuredArticle.id && art.id && String(art.id) === String(featuredArticle.id)) {
+      return true;
+    }
+    return false;
+  };
+
   // Filter articles dynamically
   const filteredArticles = articles.filter((art) => {
-    if (art.featured) return false;
+    if (isActiveFeaturedArticle(art)) return false;
 
-    // "Talent Strategy" filter also includes report-adjacent categories and badges
+    // Map CMS categories into BlogFilters pills so newly published CMS blogs appear under matching pills
     const isTalentStrategyFilter = selectedCategory === 'Talent Strategy';
     const talentStrategyAdjacent =
       isTalentStrategyFilter &&
       (art.category === 'IT Job Market Reports' ||
         art.category === 'Recruitment Operations' ||
         art.category === 'Workforce Culture' ||
+        art.category === 'Hiring & Talent' ||
+        art.category === 'Industry Insights' ||
         art.badge === 'Market Report' ||
         art.badge === 'Talent Ops Audit' ||
         art.badge === 'AI Recruitment');
+
+    const isAiTechAdjacent =
+      selectedCategory === 'AI & Tech Trends' &&
+      (art.category === 'Tech & AI' || art.badge === 'Tech & AI');
+
+    const isGccAdjacent =
+      selectedCategory === 'GCC Economics' &&
+      (art.category === 'GCC Strategy' ||
+        art.category === 'Global Delivery' ||
+        art.badge === 'Global Delivery');
 
     const matchesCategory =
       selectedCategory === 'all' ||
@@ -373,13 +396,17 @@ const BlogPage = () => {
       selectedCategory.startsWith('All Insights') ||
       art.category === selectedCategory ||
       art.badge === selectedCategory ||
-      talentStrategyAdjacent;
+      talentStrategyAdjacent ||
+      isAiTechAdjacent ||
+      isGccAdjacent;
 
     const matchesSearch =
       searchQuery.trim() === '' ||
-      art.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      art.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      art.author?.name.toLowerCase().includes(searchQuery.toLowerCase());
+      (art.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (art.excerpt || art.summary || '')
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase()) ||
+      (art.author?.name || '').toLowerCase().includes(searchQuery.toLowerCase());
 
     return matchesCategory && matchesSearch;
   });
@@ -389,7 +416,7 @@ const BlogPage = () => {
     currentPage * itemsPerPage
   );
 
-  const totalInsightsCount = articles.filter((art) => !art.featured).length;
+  const totalInsightsCount = articles.filter((art) => !isActiveFeaturedArticle(art)).length;
 
   return (
     <div className="BlogPage-wrapper">
