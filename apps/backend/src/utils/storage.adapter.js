@@ -1,3 +1,4 @@
+import '../configs/dotenv.js';
 import fs from 'fs';
 import path from 'path';
 import {
@@ -34,10 +35,15 @@ export class StorageService {
       '';
     const hasSupabase = Boolean(this.supabaseUrl && this.supabaseServiceKey);
 
-    this.driver =
+    const rawDriver = (
       options.driver ||
       process.env.STORAGE_DRIVER ||
-      (configuredBucket ? 's3' : hasSupabase ? 'supabase' : 'local');
+      (configuredBucket ? 's3' : hasSupabase ? 'supabase' : 'local')
+    )
+      .toString()
+      .trim()
+      .toLowerCase();
+    this.driver = rawDriver === 'r2' ? 's3' : rawDriver;
 
     this.bucket = configuredBucket || 'thinkwires-storage';
     this.region = options.region || process.env.S3_REGION || process.env.R2_REGION || 'auto';

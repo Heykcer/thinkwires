@@ -1,3 +1,4 @@
+import config from './configs/dotenv.js';
 import app, { setShuttingDown } from './app.js';
 import { connectDB, sequelize } from './configs/db.js';
 import {
@@ -5,7 +6,6 @@ import {
   disconnectMongoDB,
   synchronizeIndexes,
 } from './configs/mongodb.js';
-import config from './configs/dotenv.js';
 import { getRedisClient, closeRedis } from './configs/redis.js';
 import { getJwtSecret } from './utils/auth.util.js';
 import { validateBootEnvironment } from './configs/env.validator.js';
