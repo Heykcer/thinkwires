@@ -1,6 +1,5 @@
 import React from 'react';
 import BlogCard from './BlogCard';
-import ScrollReveal from '../common/ScrollReveal';
 import { SearchIcon } from '../../admin/AdminIcons';
 import { BlogCardSkeleton } from '../common/Skeleton';
 
@@ -42,15 +41,14 @@ const BlogGrid = ({
 
   return (
     <div className="BlogGrid-container">
-      {articles.map((article, idx) => (
-        <ScrollReveal key={article.id} direction="up" delay={(idx % 3) * 0.1}>
-          <BlogCard
-            article={article}
-            isBookmarked={bookmarkedArticles.includes(article.id)}
-            onBookmarkToggle={onBookmarkToggle}
-            onReadClick={onReadClick}
-          />
-        </ScrollReveal>
+      {articles.map((article) => (
+        <BlogCard
+          key={article.id}
+          article={article}
+          isBookmarked={bookmarkedArticles.includes(article.id)}
+          onBookmarkToggle={onBookmarkToggle}
+          onReadClick={onReadClick}
+        />
       ))}
     </div>
   );

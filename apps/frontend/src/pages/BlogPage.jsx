@@ -236,11 +236,28 @@ const BlogPage = () => {
   } = useSelector((state) => state.blog);
 
   const [activeArticleModal, setActiveArticleModal] = useState(null);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const handleCloseModal = () => {
     setActiveArticleModal(null);
+    setLinkCopied(false);
     if (slug) {
-      navigate('/blog', { replace: false });
+      navigate('/blog', { replace: true });
+    }
+  };
+
+  const handleCopyArticleLink = async () => {
+    if (!activeArticleModal) return;
+    const articlePath = activeArticleModal.slug
+      ? `/blog/${activeArticleModal.slug}`
+      : window.location.pathname;
+    const shareUrl = `${window.location.origin}${articlePath}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable
     }
   };
 
@@ -346,10 +363,10 @@ const BlogPage = () => {
   }, [searchParams, articles, featuredArticle]);
 
   useEffect(() => {
-    dispatch(fetchArticles({ q: searchQuery, category: selectedCategory }));
+    dispatch(fetchArticles());
     dispatch(fetchFeaturedArticle());
     dispatch(fetchResearchers());
-  }, [dispatch, searchQuery, selectedCategory]);
+  }, [dispatch]);
 
   const isActiveFeaturedArticle = (art) => {
     if (!art || !featuredArticle) return false;
@@ -374,6 +391,9 @@ const BlogPage = () => {
         art.category === 'Recruitment Operations' ||
         art.category === 'Workforce Culture' ||
         art.category === 'Hiring & Talent' ||
+        art.category === 'Talent Engineering' ||
+        art.category === 'Talent Management' ||
+        art.category === 'Career Guidance' ||
         art.category === 'Industry Insights' ||
         art.badge === 'Market Report' ||
         art.badge === 'Talent Ops Audit' ||
@@ -389,6 +409,14 @@ const BlogPage = () => {
         art.category === 'Global Delivery' ||
         art.badge === 'Global Delivery');
 
+    const isCaseStudiesAdjacent =
+      selectedCategory === 'Case Studies' &&
+      (art.category === 'Case Study' ||
+        art.category === 'Client Success' ||
+        art.category === 'Enterprise Delivery' ||
+        art.category === 'Benchmarks' ||
+        art.badge === 'Case Study');
+
     const matchesCategory =
       selectedCategory === 'all' ||
       selectedCategory === 'All' ||
@@ -398,7 +426,8 @@ const BlogPage = () => {
       art.badge === selectedCategory ||
       talentStrategyAdjacent ||
       isAiTechAdjacent ||
-      isGccAdjacent;
+      isGccAdjacent ||
+      isCaseStudiesAdjacent;
 
     const matchesSearch =
       searchQuery.trim() === '' ||
@@ -613,28 +642,42 @@ const BlogPage = () => {
               )}
             </div>
             <div className="BlogPage-modalFooter">
+              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <button
+                  onClick={() => dispatch(toggleBookmark(activeArticleModal.id))}
+                  className="BlogPage-modalBookmarkBtn"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                  }}
+                >
+                  <StarIcon
+                    size={14}
+                    filled={bookmarkedArticles.includes(activeArticleModal.id)}
+                    color="currentColor"
+                  />
+                  <span>
+                    {bookmarkedArticles.includes(activeArticleModal.id)
+                      ? 'Bookmarked'
+                      : 'Bookmark Article'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyArticleLink}
+                  className="BlogPage-modalBookmarkBtn"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                  }}
+                >
+                  <span>{linkCopied ? 'Link Copied' : 'Share Link'}</span>
+                </button>
+              </div>
               <button
-                onClick={() => dispatch(toggleBookmark(activeArticleModal.id))}
-                className="BlogPage-modalBookmarkBtn"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                }}
-              >
-                <StarIcon
-                  size={14}
-                  filled={bookmarkedArticles.includes(activeArticleModal.id)}
-                  color="currentColor"
-                />
-                <span>
-                  {bookmarkedArticles.includes(activeArticleModal.id)
-                    ? 'Bookmarked'
-                    : 'Bookmark Article'}
-                </span>
-              </button>
-              <button
-                onClick={() => setActiveArticleModal(null)}
+                onClick={handleCloseModal}
                 className="BlogPage-modalDoneBtn"
               >
                 Close Reader

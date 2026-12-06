@@ -138,6 +138,11 @@ const cmsDir = path.resolve(uploadsDir, 'cms');
 });
 
 // Issue #178: Public static access is restricted strictly to avatar and CMS media images. Resumes require authentication.
+// Allow cross-origin embedding (CORB/ORB) for public avatar and CMS images when frontend and backend are on separate origins.
+app.use(['/uploads/avatars', '/uploads/cms'], (req, res, next) => {
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  next();
+});
 app.get('/uploads/avatars/:filename', downloadAvatar);
 app.use('/uploads/avatars', express.static(avatarsDir));
 app.get('/uploads/cms/:filename', downloadCmsMedia);

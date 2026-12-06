@@ -2,23 +2,28 @@ import React from 'react';
 
 const BlogPagination = ({
   currentPage = 1,
-  totalItems = 15,
+  totalItems = 0,
   itemsPerPage = 6,
   onPageChange,
 }) => {
-  const totalPages = Math.ceil(totalItems / itemsPerPage) || 2;
+  const totalPages = Math.ceil(totalItems / itemsPerPage);
+  if (!totalItems || totalPages <= 1) return null;
+
+  const startItem = (currentPage - 1) * itemsPerPage + 1;
+  const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
     <div className="BlogPagination-figmaContainer">
       <div className="BlogPagination-figmaSummary">
-        Showing <strong>{Math.min(itemsPerPage, totalItems)}</strong> of{' '}
+        Showing <strong>{startItem}–{endItem}</strong> of{' '}
         <strong>{totalItems}</strong> verified engineering reports
       </div>
 
       <div className="BlogPagination-figmaControls">
         <button
           onClick={() => onPageChange && onPageChange(currentPage - 1)}
-          disabled={currentPage === 1}
+          disabled={currentPage <= 1}
           className="BlogPagination-figmaArrowBtn"
           aria-label="Previous Page"
         >
@@ -26,7 +31,7 @@ const BlogPagination = ({
         </button>
 
         <div className="BlogPagination-figmaPages">
-          {[1, 2].map((page) => (
+          {pageNumbers.map((page) => (
             <button
               key={page}
               onClick={() => onPageChange && onPageChange(page)}
@@ -39,7 +44,7 @@ const BlogPagination = ({
 
         <button
           onClick={() => onPageChange && onPageChange(currentPage + 1)}
-          disabled={currentPage === totalPages}
+          disabled={currentPage >= totalPages}
           className="BlogPagination-figmaArrowBtn"
           aria-label="Next Page"
         >

@@ -156,31 +156,42 @@ const FeaturedArticle = ({
             {currentArticle.title}
           </h2>
 
-          <p className="FeaturedArticle-excerpt">{currentArticle.excerpt}</p>
+          <p
+            className="FeaturedArticle-excerpt"
+            style={{
+              display: '-webkit-box',
+              WebkitLineClamp: 4,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+            }}
+          >
+            {currentArticle.excerpt}
+          </p>
 
-          {/* Primary Finding Callout Box */}
-          <div className="FeaturedArticle-findingBox">
-            <div className="FeaturedArticle-findingHeader">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#2563eb"
-                strokeWidth="2.5"
-              >
-                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
-                <polyline points="17 6 23 6 23 12" />
-              </svg>
-              <span>Primary Finding</span>
-            </div>
-            <p className="FeaturedArticle-findingText">
-              {currentArticle.primaryFinding ||
-                currentArticle.summary ||
-                currentArticle.excerpt ||
-                'Global GCC capability share in tier-1 Indian centers rose from 24% maintenance to 68% high-order machine learning IP generation in 2026.'}
-            </p>
-          </div>
+          {/* Primary Finding Callout Box — only render when distinct from excerpt */}
+          {currentArticle.primaryFinding &&
+            currentArticle.primaryFinding.trim() !==
+              (currentArticle.excerpt || '').trim() && (
+              <div className="FeaturedArticle-findingBox">
+                <div className="FeaturedArticle-findingHeader">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#2563eb"
+                    strokeWidth="2.5"
+                  >
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                    <polyline points="17 6 23 6 23 12" />
+                  </svg>
+                  <span>Primary Finding</span>
+                </div>
+                <p className="FeaturedArticle-findingText">
+                  {currentArticle.primaryFinding}
+                </p>
+              </div>
+            )}
 
           {/* Footer Action Buttons */}
           <div className="FeaturedArticle-actionRow">
