@@ -86,7 +86,7 @@ describe('Critical Security Defense: Superadmin Credentials & Seeding Hardening'
 
     it('fails safely when INITIAL_SUPERADMIN_PASSWORD contains known default or demo substrings', async () => {
       process.env.INITIAL_SUPERADMIN_EMAIL = 'superadmin@thinkwires.com';
-      process.env.INITIAL_SUPERADMIN_PASSWORD = 'Thinkwires@Admin2026!ExtraChars';
+      process.env.INITIAL_SUPERADMIN_PASSWORD = 'ThinkwiresDemo#ExtraChars2026!';
 
       await expect(seedDatabase()).rejects.toThrow(
         /cannot be a known default, demo, or easily guessable password/i

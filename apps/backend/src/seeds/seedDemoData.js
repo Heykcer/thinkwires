@@ -51,21 +51,8 @@ export const validateSuperadminPasswordStrength = (password) => {
   const lowered = password.toLowerCase();
   const isProduction = process.env.NODE_ENV === 'production';
   const INSECURE_PATTERNS = isProduction
-    ? [
-        'thinkwires@admin2026',
-        'thinkwires@2026',
-        'thinkwires',
-        'admin123',
-        'password',
-        'changeme',
-        'superadmin',
-      ]
-    : [
-        'thinkwires@admin2026',
-        'admin123',
-        'password',
-        'changeme',
-      ];
+    ? ['thinkwires', 'admin123', 'password', 'changeme', 'superadmin']
+    : ['thinkwires', 'admin123', 'password', 'changeme'];
   if (INSECURE_PATTERNS.some((p) => lowered.includes(p))) {
     return {
       isValid: false,
@@ -147,10 +134,18 @@ export const seedDatabase = async () => {
       console.log(`[MongoDB] Initial Superadmin bootstrapped: ${adminEmail} (mustChangePassword: true)`);
     } else {
       console.log(`[MongoDB] Superadmin account already exists: ${adminEmail}. Preserving existing credentials.`);
-      // Enforce mustChangePassword if existing admin was seeded with legacy defaults
-      const isKnownDefault =
-        (await bcrypt.compare('Thinkwires@Admin2026!', existingAdmin.password).catch(() => false)) ||
-        (await bcrypt.compare('Thinkwires@2026', existingAdmin.password).catch(() => false));
+      // Enforce mustChangePassword if existing admin matches any configured legacy default password
+      const legacyDefaults = (process.env.LEGACY_DEFAULT_PASSWORDS || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      let isKnownDefault = false;
+      for (const legacyPwd of legacyDefaults) {
+        if (await bcrypt.compare(legacyPwd, existingAdmin.password).catch(() => false)) {
+          isKnownDefault = true;
+          break;
+        }
+      }
       if (isKnownDefault) {
         console.warn(
           `🚨 [SECURITY RISK] Existing Superadmin account (${adminEmail}) uses a legacy default password! Enforcing mustChangePassword = true.`
@@ -179,9 +174,17 @@ export const seedDatabase = async () => {
       console.log(`[PostgreSQL] Initial Superadmin bootstrapped: ${adminEmail} (mustChangePassword: true)`);
     } else {
       console.log(`[PostgreSQL] Superadmin account already exists: ${adminEmail}. Preserving existing credentials.`);
-      const isKnownDefault =
-        (await bcrypt.compare('Thinkwires@Admin2026!', existingPgAdmin.password).catch(() => false)) ||
-        (await bcrypt.compare('Thinkwires@2026', existingPgAdmin.password).catch(() => false));
+      const legacyDefaults = (process.env.LEGACY_DEFAULT_PASSWORDS || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      let isKnownDefault = false;
+      for (const legacyPwd of legacyDefaults) {
+        if (await bcrypt.compare(legacyPwd, existingPgAdmin.password).catch(() => false)) {
+          isKnownDefault = true;
+          break;
+        }
+      }
       if (isKnownDefault) {
         console.warn(
           `🚨 [SECURITY RISK] Existing PostgreSQL Superadmin (${adminEmail}) uses a legacy default password! Enforcing mustChangePassword = true.`

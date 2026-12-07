@@ -48,7 +48,7 @@ export const validateBootEnvironment = (env = process.env) => {
 
     if (env.INITIAL_SUPERADMIN_PASSWORD) {
       const loweredPass = env.INITIAL_SUPERADMIN_PASSWORD.toLowerCase();
-      const knownDefaults = ['thinkwires@admin2026', 'thinkwires@2026', 'admin123', 'password'];
+      const knownDefaults = ['thinkwires', 'admin123', 'password', 'changeme', 'superadmin'];
       if (knownDefaults.some((d) => loweredPass.includes(d)) || env.INITIAL_SUPERADMIN_PASSWORD.length < 16) {
         const errorMsg = '🚨 [FATAL] INITIAL_SUPERADMIN_PASSWORD cannot be a known default, demo password, or under 16 characters in production.';
         console.error(errorMsg);

@@ -19,12 +19,12 @@ import {
 describe('Admin Authentication & Cookie Security (Integration Tests)', () => {
   const adminCredentials = {
     email: 'admin@thinkwires.com',
-    password: 'Thinkwires@2026',
+    password: 'TestAdmin#Pass2026!',
   };
 
   const superadminCredentials = {
     email: 'superadmin@thinkwires.com',
-    password: 'Thinkwires@2026',
+    password: 'TestAdmin#Pass2026!',
   };
 
   beforeEach(async () => {
@@ -99,7 +99,7 @@ describe('Admin Authentication & Cookie Security (Integration Tests)', () => {
     it('rejects unprovisioned admin email with 401 Unauthorized', async () => {
       const res = await api.post('/api/admin/auth/login').send({
         email: 'nonexistent.admin@thinkwires.com',
-        password: 'Thinkwires@2026',
+        password: 'TestAdmin#Pass2026!',
       });
 
       expect(res.status).toBe(401);

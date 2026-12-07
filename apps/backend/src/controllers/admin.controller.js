@@ -4582,12 +4582,7 @@ export const loginAdmin = async (req, res) => {
     // In production, instantly reject login if default/demo credentials are submitted
     if (process.env.NODE_ENV === 'production') {
       const lowered = String(password).toLowerCase();
-      if (
-        lowered === 'thinkwires@admin2026!' ||
-        lowered === 'thinkwires@2026' ||
-        lowered === 'admin123' ||
-        lowered === 'password'
-      ) {
+      if (lowered === 'admin123' || lowered === 'password' || lowered === 'changeme') {
         return res.status(403).json({
           success: false,
           error:
@@ -4787,12 +4782,8 @@ export const changeAdminPassword = async (req, res) => {
     }
 
     const loweredNew = newPassword.toLowerCase();
-    const commonInsecure = ['password', 'password123', 'admin123', 'thinkwires@2026', 'thinkwires@admin2026!'];
-    if (
-      commonInsecure.includes(loweredNew) ||
-      loweredNew.includes('thinkwires@admin2026') ||
-      loweredNew.includes('thinkwires@2026')
-    ) {
+    const commonInsecure = ['password', 'password123', 'admin123', 'changeme'];
+    if (commonInsecure.includes(loweredNew) || loweredNew.includes('thinkwires')) {
       return res.status(400).json({
         success: false,
         error: 'New password cannot be a known default, demo, or insecure password.',
