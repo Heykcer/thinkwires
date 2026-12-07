@@ -136,7 +136,7 @@ export const loginUser = createAsyncThunk(
 export const registerUser = createAsyncThunk(
   'auth/registerUser',
   async (
-    { name, email, password, confirmPassword, phone },
+    { name, email, password, confirmPassword, phone, dpdpConsent = true },
     { rejectWithValue }
   ) => {
     try {
@@ -145,7 +145,14 @@ export const registerUser = createAsyncThunk(
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ name, email, password, confirmPassword, phone }),
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+          confirmPassword,
+          phone,
+          dpdpConsent,
+        }),
       });
 
       let data;

@@ -14,6 +14,9 @@ import {
   setAvatarPreset,
   removeAvatar,
   downloadResume,
+  getPrivacyDataSummary,
+  updatePrivacyConsent,
+  eraseCandidateData,
 } from '../controllers/candidatePortal.controller.js';
 import {
   requireCandidateAuth,
@@ -98,5 +101,10 @@ router.post(
 );
 router.put('/avatar/preset', setAvatarPreset);
 router.delete('/avatar', removeAvatar);
+
+// DPDP Act 2023 (India) Data Principal Rights
+router.get('/privacy/data-summary', getPrivacyDataSummary);
+router.put('/privacy/consent', updatePrivacyConsent);
+router.delete('/privacy/erase', eraseCandidateData);
 
 export default router;

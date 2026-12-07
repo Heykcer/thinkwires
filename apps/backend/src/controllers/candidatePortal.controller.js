@@ -8,7 +8,13 @@ import JobApplication from '../models/jobApplication.mongo.model.js';
 import JobRequirement from '../models/job.mongo.model.js';
 import { sendRecruitmentNotificationEmail } from '../utils/recruitmentEmail.util.js';
 import aiService from '../services/ai.service.js';
-import { verifyAdminToken, verifyCandidateToken } from '../utils/auth.util.js';
+import {
+  verifyAdminToken,
+  verifyCandidateToken,
+  clearAuthCookie,
+  revokeToken,
+} from '../utils/auth.util.js';
+import { clearCsrfCookie } from '../middlewares/csrf.middleware.js';
 import { buildDualScoreReport } from '../utils/dualScore.util.js';
 import { storageService, cleanUpFile } from '../utils/storage.adapter.js';
 import {
@@ -1821,6 +1827,264 @@ export const downloadAvatar = async (req, res, next) => {
     return res.status(500).json({
       success: false,
       error: 'Failed to retrieve avatar image.',
+    });
+  }
+};
+
+const DEFAULT_DPDP_PURPOSES = [
+  'recruitment_evaluation',
+  'interview_coordination',
+  'account_management',
+];
+const DPDP_POLICY_VERSION = '2026-DPDP-v1';
+
+/**
+ * DPDP Act 2023 (Section 11): Right to Access Information about Personal Data
+ * GET /api/candidate/privacy/data-summary
+ */
+export const getPrivacyDataSummary = async (req, res) => {
+  try {
+    const candidateId = req.candidate._id || req.candidate.id;
+    let candidateData = req.candidate;
+    let applications = [];
+
+    if (mongoose.connection.readyState === 1) {
+      const fresh = await Candidate.findById(candidateId)
+        .select('-password')
+        .lean();
+      if (fresh) candidateData = fresh;
+
+      applications = await JobApplication.find({
+        candidate: candidateId,
+        isDeleted: { $ne: true },
+      })
+        .select('jobTitle status applicationCode createdAt updatedAt')
+        .sort({ createdAt: -1 })
+        .lean();
+    } else {
+      applications = localDevApplications
+        .filter((app) => String(app.candidate) === String(candidateId))
+        .map((app) => ({
+          id: app._id || app.id,
+          jobTitle: app.jobTitle,
+          status: app.status,
+          applicationCode: app.applicationCode,
+          createdAt: app.createdAt,
+        }));
+    }
+
+    const consent = candidateData.dpdpConsent || {
+      given: false,
+      version: DPDP_POLICY_VERSION,
+      purposes: DEFAULT_DPDP_PURPOSES,
+      consentedAt: null,
+      withdrawnAt: null,
+    };
+
+    return res.status(200).json({
+      success: true,
+      lawFramework: 'Digital Personal Data Protection Act, 2023 (India)',
+      dataFiduciary: {
+        name: 'Thinkwires Technologies',
+        grievanceOfficerEmail: 'dpo@thinkwires.com',
+        privacyNoticeUrl: '/privacy-policy',
+      },
+      consentStatus: consent,
+      personalData: {
+        id: candidateData._id || candidateData.id,
+        name: candidateData.name,
+        email: candidateData.email,
+        phone: candidateData.phone || '',
+        currentRole: candidateData.currentRole || '',
+        headline: candidateData.headline || '',
+        location: candidateData.location || '',
+        preferredLocation: candidateData.preferredLocation || '',
+        technicalSkills: candidateData.technicalSkills || [],
+        experience: candidateData.experience || 0,
+        expectedSalary: candidateData.expectedSalary || '',
+        workMode: candidateData.workMode || '',
+        portfolioUrl: candidateData.portfolioUrl || '',
+        githubUrl: candidateData.githubUrl || '',
+        linkedinUrl: candidateData.linkedinUrl || '',
+        resumeUrl: candidateData.resumeUrl || '',
+        authProvider: candidateData.authProvider || 'local',
+        createdAt: candidateData.createdAt || null,
+        updatedAt: candidateData.updatedAt || null,
+      },
+      applications,
+      exportedAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error('DPDP data summary error:', error);
+    return res.status(500).json({
+      success: false,
+      error: 'Failed to generate personal data summary.',
+    });
+  }
+};
+
+/**
+ * DPDP Act 2023 (Section 6): Grant or Withdraw Processing Consent
+ * PUT /api/candidate/privacy/consent
+ */
+export const updatePrivacyConsent = async (req, res) => {
+  try {
+    const candidateId = req.candidate._id || req.candidate.id;
+    const { given, purposes, version } = req.body || {};
+
+    if (typeof given !== 'boolean') {
+      return res.status(400).json({
+        success: false,
+        error: 'Consent flag (given: boolean) is required.',
+      });
+    }
+
+    if (!requireProductionDb(res)) return;
+
+    const now = new Date();
+    const nextConsent = {
+      given,
+      version:
+        typeof version === 'string' && version.trim()
+          ? version.trim()
+          : DPDP_POLICY_VERSION,
+      purposes:
+        Array.isArray(purposes) && purposes.length > 0
+          ? purposes.map((p) => String(p).trim()).filter(Boolean)
+          : DEFAULT_DPDP_PURPOSES,
+      consentedAt: given ? now : req.candidate?.dpdpConsent?.consentedAt || null,
+      withdrawnAt: given ? null : now,
+    };
+
+    if (mongoose.connection.readyState === 1) {
+      await Candidate.findByIdAndUpdate(candidateId, {
+        $set: { dpdpConsent: nextConsent },
+      });
+    } else if (req.candidate) {
+      req.candidate.dpdpConsent = nextConsent;
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: given
+        ? 'Your DPDP data processing consent has been recorded.'
+        : 'Your DPDP data processing consent has been withdrawn.',
+      dpdpConsent: nextConsent,
+    });
+  } catch (error) {
+    console.error('DPDP consent update error:', error);
+    return res.status(500).json({
+      success: false,
+      error: 'Failed to update consent preferences.',
+    });
+  }
+};
+
+/**
+ * DPDP Act 2023 (Section 12): Right to Erasure & Anonymization of Personal Data
+ * DELETE /api/candidate/privacy/erase
+ */
+export const eraseCandidateData = async (req, res) => {
+  try {
+    const { confirmErase } = req.body || {};
+    if (confirmErase !== true) {
+      return res.status(400).json({
+        success: false,
+        error: 'Explicit confirmation (confirmErase: true) is required to erase your personal data.',
+      });
+    }
+
+    if (!requireProductionDb(res)) return;
+
+    const candidateId = req.candidate._id || req.candidate.id;
+
+    if (mongoose.connection.readyState === 1) {
+      const candidate = await Candidate.findById(candidateId).select(
+        '+governmentId +bankDetails +sensitiveNotes'
+      );
+
+      if (candidate) {
+        // Best-effort cleanup of stored resume/avatar objects
+        if (candidate.resumeKey) {
+          await storageService
+            .deleteFile(candidate.resumeKey, 'resumes')
+            .catch(() => {});
+        }
+        if (
+          candidate.avatarUrl &&
+          candidate.avatarUrl.includes('/uploads/avatars/')
+        ) {
+          const avatarFilename = path.basename(candidate.avatarUrl);
+          await storageService
+            .deleteFile(avatarFilename, 'avatars')
+            .catch(() => {});
+        }
+
+        const now = new Date();
+        candidate.name = 'Erased User';
+        candidate.email = `erased_${String(candidateId)}@anonymized.thinkwires.local`;
+        candidate.phone = '';
+        candidate.headline = '';
+        candidate.location = '';
+        candidate.preferredLocation = '';
+        candidate.currentCompany = '';
+        candidate.portfolioUrl = '';
+        candidate.githubUrl = '';
+        candidate.linkedinUrl = '';
+        candidate.bio = '';
+        candidate.resumeUrl = '';
+        candidate.resumeKey = '';
+        candidate.avatarUrl = '';
+        candidate.googleId = '';
+        candidate.governmentId = null;
+        candidate.governmentIdHash = null;
+        candidate.bankDetails = null;
+        candidate.sensitiveNotes = null;
+        candidate.isDeleted = true;
+        candidate.deletedAt = now;
+        candidate.isActive = false;
+        candidate.tokenVersion = (candidate.tokenVersion || 0) + 1;
+        candidate.dpdpConsent = {
+          given: false,
+          version: candidate.dpdpConsent?.version || DPDP_POLICY_VERSION,
+          purposes: [],
+          consentedAt: candidate.dpdpConsent?.consentedAt || null,
+          withdrawnAt: now,
+        };
+        await candidate.save();
+
+        await JobApplication.updateMany(
+          { candidate: candidateId, isDeleted: { $ne: true } },
+          { $set: { isDeleted: true, deletedAt: now } }
+        );
+      }
+    }
+
+    // Revoke active JWT and clear cookies
+    const token =
+      (req.cookies && req.cookies.thinkwires_candidate_jwt) ||
+      (req.headers.authorization &&
+      req.headers.authorization.startsWith('Bearer ')
+        ? req.headers.authorization.split(' ')[1]
+        : null);
+
+    if (token) {
+      await revokeToken(token, 'dpdp_erasure').catch(() => {});
+    }
+
+    clearAuthCookie(res);
+    clearCsrfCookie(res);
+
+    return res.status(200).json({
+      success: true,
+      message:
+        'Your account and personal data have been erased and anonymized in accordance with the DPDP Act, 2023.',
+    });
+  } catch (error) {
+    console.error('DPDP data erasure error:', error);
+    return res.status(500).json({
+      success: false,
+      error: 'Failed to erase personal data. Please contact dpo@thinkwires.com.',
     });
   }
 };

@@ -30,6 +30,7 @@ const RegisterPage = () => {
   const [submitted, setSubmitted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [dpdpConsent, setDpdpConsent] = useState(false);
 
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -110,6 +111,10 @@ const RegisterPage = () => {
     } else if (formData.password !== formData.confirmPassword) {
       errors.confirmPassword = 'Passwords do not match.';
     }
+    if (!dpdpConsent) {
+      errors.dpdpConsent =
+        'Please acknowledge the DPDP Act 2023 notice and consent to proceed.';
+    }
     return errors;
   };
 
@@ -140,6 +145,7 @@ const RegisterPage = () => {
         phone: formData.phone.trim(),
         password: formData.password,
         confirmPassword: formData.confirmPassword,
+        dpdpConsent,
       })
     );
 
@@ -603,6 +609,61 @@ const RegisterPage = () => {
                 )}
               </div>
 
+              {/* DPDP Act 2023 Itemized Notice & Explicit Consent */}
+              <div
+                style={{
+                  marginBottom: '1rem',
+                  padding: '0.75rem 0.9rem',
+                  borderRadius: '10px',
+                  border:
+                    submitted && fieldErrors.dpdpConsent
+                      ? '1px solid #ef4444'
+                      : '1px solid #e2e8f0',
+                  backgroundColor: '#f8fafc',
+                }}
+              >
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '0.6rem',
+                    fontSize: '0.82rem',
+                    color: '#334155',
+                    lineHeight: 1.45,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={dpdpConsent}
+                    onChange={(e) => setDpdpConsent(e.target.checked)}
+                    style={{ marginTop: '0.2rem', flexShrink: 0 }}
+                  />
+                  <span>
+                    I consent to Thinkwires Technologies collecting and processing
+                    my personal data (name, email, phone, and resume) for{' '}
+                    <strong>
+                      recruitment evaluation, interview coordination, and account
+                      management
+                    </strong>{' '}
+                    under the{' '}
+                    <strong>DPDP Act, 2023</strong>. I may access, correct,
+                    withdraw consent, or request erasure anytime in my Profile or
+                    via{' '}
+                    <Link to="/privacy-policy">Privacy Notice</Link> &amp;{' '}
+                    <Link to="/terms-of-service">Terms of Service</Link>.
+                  </span>
+                </label>
+                {submitted && fieldErrors.dpdpConsent && (
+                  <span
+                    className="tw-field-err-msg"
+                    style={{ marginTop: '0.4rem', display: 'inline-flex' }}
+                  >
+                    {fieldErrors.dpdpConsent}
+                  </span>
+                )}
+              </div>
+
               <button
                 type="submit"
                 className="tw-enterprise-btn"
@@ -625,11 +686,7 @@ const RegisterPage = () => {
 
               {/* Data Privacy Statement */}
               <p className="tw-privacy-statement">
-                By creating an account, you agree to Thinkwires'{' '}
-                <Link to="/terms-of-service">Terms of Service</Link> and
-                acknowledge our{' '}
-                <Link to="/privacy-policy">Candidate Data Privacy Policy</Link>.
-                Your information is never sold.
+                Grievance Officer: <a href="mailto:info@thinkwires.com">info@thinkwires.com</a>. Your personal data is never sold.
               </p>
             </form>
 

@@ -250,6 +250,29 @@ const candidateSchema = new mongoose.Schema(
       sparse: true,
       default: null,
     },
+    // Digital Personal Data Protection Act, 2023 (India) Consent Ledger
+    dpdpConsent: {
+      given: {
+        type: Boolean,
+        default: false,
+      },
+      version: {
+        type: String,
+        default: '2026-DPDP-v1',
+      },
+      purposes: {
+        type: [String],
+        default: [],
+      },
+      consentedAt: {
+        type: Date,
+        default: null,
+      },
+      withdrawnAt: {
+        type: Date,
+        default: null,
+      },
+    },
   },
   {
     timestamps: true,

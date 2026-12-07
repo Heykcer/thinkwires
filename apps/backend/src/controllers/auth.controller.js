@@ -26,7 +26,8 @@ const isValidEmail = (email) => {
 
 export const registerCandidate = async (req, res) => {
   try {
-    const { name, email, password, confirmPassword, phone } = req.body;
+    const { name, email, password, confirmPassword, phone, dpdpConsent } =
+      req.body;
 
     if (mongoose.connection.readyState !== 1 && process.env.NODE_ENV === 'production') {
       return res.status(503).json({
@@ -82,6 +83,17 @@ export const registerCandidate = async (req, res) => {
     }
 
     const hashedPassword = await hashPassword(password);
+    const consentRecord = {
+      given: dpdpConsent !== false,
+      version: '2026-DPDP-v1',
+      purposes: [
+        'recruitment_evaluation',
+        'interview_coordination',
+        'account_management',
+      ],
+      consentedAt: dpdpConsent !== false ? new Date() : null,
+      withdrawnAt: null,
+    };
 
     let candidate;
     if (mongoose.connection.readyState === 1) {
@@ -91,6 +103,7 @@ export const registerCandidate = async (req, res) => {
         password: hashedPassword,
         phone: phone ? phone.trim() : '',
         status: 'Applied',
+        dpdpConsent: consentRecord,
       });
     } else {
       candidate = {
@@ -101,6 +114,7 @@ export const registerCandidate = async (req, res) => {
         password: hashedPassword,
         phone: phone ? phone.trim() : '',
         status: 'Applied',
+        dpdpConsent: consentRecord,
         technicalSkills: [],
         experience: 0,
         createdAt: new Date(),
@@ -274,6 +288,17 @@ export const googleAuthCandidate = async (req, res) => {
           avatarUrl: picture,
           avatarType: picture ? 'custom' : 'monogram',
           status: 'Applied',
+          dpdpConsent: {
+            given: true,
+            version: '2026-DPDP-v1',
+            purposes: [
+              'recruitment_evaluation',
+              'interview_coordination',
+              'account_management',
+            ],
+            consentedAt: new Date(),
+            withdrawnAt: null,
+          },
         });
       } else {
         let dirty = false;

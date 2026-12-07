@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { updateProfile } from '../../store/slices/authSlice';
+import { updateProfile, logoutUser } from '../../store/slices/authSlice';
 import { getApiBaseUrl, getCandidateAuthHeaders } from '../../utils/apiConfig';
 import Navbar from '../../components/common/Navbar';
 import Footer from '../../components/common/Footer';
@@ -28,6 +28,7 @@ const POPULAR_SKILL_SUGGESTIONS = [
 
 const CandidateProfilePage = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { user, loading, error, successMessage } = useSelector(
     (state) => state.auth
   );
@@ -56,6 +57,95 @@ const CandidateProfilePage = () => {
   const [resumeError, setResumeError] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
+  const [dpdpBusy, setDpdpBusy] = useState(false);
+  const [dpdpNotice, setDpdpNotice] = useState('');
+  const [dpdpError, setDpdpError] = useState('');
+  const [confirmEraseOpen, setConfirmEraseOpen] = useState(false);
+  const [consentGiven, setConsentGiven] = useState(
+    user?.dpdpConsent?.given !== false
+  );
+
+  const handleDownloadMyData = async () => {
+    setDpdpBusy(true);
+    setDpdpError('');
+    setDpdpNotice('');
+    try {
+      const apiBase = getApiBaseUrl();
+      const res = await fetch(`${apiBase}/candidate/privacy/data-summary`, {
+        credentials: 'include',
+        headers: getCandidateAuthHeaders(),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Unable to export your personal data.');
+      }
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: 'application/json',
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'thinkwires-dpdp-personal-data.json';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      setDpdpNotice('Personal data summary downloaded (DPDP Act Section 11).');
+    } catch (err) {
+      setDpdpError(err.message || 'Failed to download personal data.');
+    } finally {
+      setDpdpBusy(false);
+    }
+  };
+
+  const handleToggleConsent = async () => {
+    setDpdpBusy(true);
+    setDpdpError('');
+    setDpdpNotice('');
+    const nextGiven = !consentGiven;
+    try {
+      const apiBase = getApiBaseUrl();
+      const res = await fetch(`${apiBase}/candidate/privacy/consent`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: getCandidateAuthHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ given: nextGiven }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to update consent preference.');
+      }
+      setConsentGiven(nextGiven);
+      setDpdpNotice(data.message);
+    } catch (err) {
+      setDpdpError(err.message || 'Failed to update consent.');
+    } finally {
+      setDpdpBusy(false);
+    }
+  };
+
+  const handleEraseMyData = async () => {
+    setDpdpBusy(true);
+    setDpdpError('');
+    try {
+      const apiBase = getApiBaseUrl();
+      const res = await fetch(`${apiBase}/candidate/privacy/erase`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: getCandidateAuthHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ confirmErase: true }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to erase personal data.');
+      }
+      await dispatch(logoutUser());
+      navigate('/', { replace: true });
+    } catch (err) {
+      setDpdpError(err.message || 'Failed to erase personal data.');
+      setDpdpBusy(false);
+    }
+  };
 
   // Compute profile initials
   const initials = useMemo(() => {
@@ -1433,6 +1523,185 @@ const CandidateProfilePage = () => {
             </div>
           </div>
         </form>
+
+        {/* DPDP Act 2023 Data Principal Rights */}
+        <section
+          className="tw-profile-card"
+          style={{
+            marginTop: '2rem',
+            padding: '1.5rem',
+            borderRadius: '14px',
+            border: '1px solid #e2e8f0',
+            backgroundColor: '#ffffff',
+          }}
+          aria-labelledby="dpdp-rights-heading"
+        >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+              flexWrap: 'wrap',
+              gap: '0.75rem',
+              marginBottom: '1rem',
+            }}
+          >
+            <div>
+              <h2
+                id="dpdp-rights-heading"
+                style={{
+                  margin: 0,
+                  fontSize: '1.15rem',
+                  fontWeight: 700,
+                  color: '#0f172a',
+                }}
+              >
+                Privacy &amp; Data Rights (DPDP Act, 2023)
+              </h2>
+              <p
+                style={{
+                  margin: '0.35rem 0 0',
+                  fontSize: '0.88rem',
+                  color: '#475569',
+                }}
+              >
+                Exercise your rights as a Data Principal: access your stored
+                data, withdraw processing consent, or request permanent erasure.
+                Grievance Officer:{' '}
+                <a href="mailto:dpo@thinkwires.com">dpo@thinkwires.com</a>.
+              </p>
+            </div>
+            <span
+              style={{
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                padding: '0.25rem 0.65rem',
+                borderRadius: '999px',
+                backgroundColor: consentGiven ? '#dcfce7' : '#fef3c7',
+                color: consentGiven ? '#166534' : '#92400e',
+              }}
+            >
+              Consent: {consentGiven ? 'Active' : 'Withdrawn'}
+            </span>
+          </div>
+
+          {dpdpNotice && (
+            <div
+              role="status"
+              style={{
+                marginBottom: '0.85rem',
+                padding: '0.65rem 0.9rem',
+                borderRadius: '8px',
+                backgroundColor: '#ecfdf5',
+                color: '#065f46',
+                fontSize: '0.85rem',
+              }}
+            >
+              {dpdpNotice}
+            </div>
+          )}
+
+          {dpdpError && (
+            <div
+              role="alert"
+              style={{
+                marginBottom: '0.85rem',
+                padding: '0.65rem 0.9rem',
+                borderRadius: '8px',
+                backgroundColor: '#fef2f2',
+                color: '#991b1b',
+                fontSize: '0.85rem',
+              }}
+            >
+              {dpdpError}
+            </div>
+          )}
+
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '0.75rem',
+              alignItems: 'center',
+            }}
+          >
+            <button
+              type="button"
+              className="tw-btn-reset"
+              onClick={handleDownloadMyData}
+              disabled={dpdpBusy}
+            >
+              Download My Personal Data (JSON)
+            </button>
+
+            <button
+              type="button"
+              className="tw-btn-reset"
+              onClick={handleToggleConsent}
+              disabled={dpdpBusy}
+            >
+              {consentGiven ? 'Withdraw Processing Consent' : 'Grant Processing Consent'}
+            </button>
+
+            {!confirmEraseOpen ? (
+              <button
+                type="button"
+                onClick={() => setConfirmEraseOpen(true)}
+                disabled={dpdpBusy}
+                style={{
+                  padding: '0.55rem 1rem',
+                  borderRadius: '8px',
+                  border: '1px solid #fecaca',
+                  backgroundColor: '#fef2f2',
+                  color: '#b91c1c',
+                  fontWeight: 600,
+                  fontSize: '0.85rem',
+                  cursor: 'pointer',
+                }}
+              >
+                Erase My Account &amp; Data
+              </button>
+            ) : (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <span style={{ fontSize: '0.83rem', color: '#991b1b', fontWeight: 600 }}>
+                  Confirm permanent erasure?
+                </span>
+                <button
+                  type="button"
+                  onClick={handleEraseMyData}
+                  disabled={dpdpBusy}
+                  style={{
+                    padding: '0.45rem 0.85rem',
+                    borderRadius: '8px',
+                    border: 'none',
+                    backgroundColor: '#dc2626',
+                    color: '#ffffff',
+                    fontWeight: 600,
+                    fontSize: '0.82rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Yes, Erase Permanently
+                </button>
+                <button
+                  type="button"
+                  className="tw-btn-reset"
+                  onClick={() => setConfirmEraseOpen(false)}
+                  disabled={dpdpBusy}
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
 
         {/* Avatar Manager Modal */}
         <AvatarManagerModal

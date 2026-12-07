@@ -4,23 +4,50 @@ import { useLocation, Link } from 'react-router-dom';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 
+const getTabFromPath = (pathname) => {
+  const path = String(pathname || '').toLowerCase();
+  if (path.includes('terms')) return 'terms';
+  if (path.includes('security') || path.includes('compliance')) return 'security';
+  if (path.includes('cookie')) return 'cookies';
+  return 'privacy';
+};
+
+const TAB_META = {
+  privacy: {
+    title: 'Privacy Policy & DPDP Act Notice | Thinkwires',
+    description:
+      'Thinkwires Privacy Policy, DPDP Act 2023 compliance, GDPR safeguards, and Data Principal rights.',
+  },
+  terms: {
+    title: 'Terms of Service | Thinkwires',
+    description:
+      'Thinkwires Terms of Service, acceptable use, candidate & client obligations, and Anti-Bribery Policy.',
+  },
+  security: {
+    title: 'Information Security Policy | Thinkwires',
+    description:
+      'Thinkwires Information Security Policy, encryption standards, and enterprise compliance.',
+  },
+  cookies: {
+    title: 'Cookie Policy | Thinkwires',
+    description:
+      'Thinkwires cookie usage and consent preferences.',
+  },
+};
+
 const LegalPage = () => {
   const location = useLocation();
 
-  const getInitialTab = () => {
-    const path = location.pathname.toLowerCase();
-    if (path.includes('terms')) return 'terms';
-    if (path.includes('security') || path.includes('compliance'))
-      return 'security';
-    if (path.includes('cookie')) return 'cookies';
-    return 'privacy';
-  };
-
-  const [activeTab, setActiveTab] = useState(() => getInitialTab());
+  const [activeTab, setActiveTab] = useState(() =>
+    getTabFromPath(location.pathname)
+  );
 
   useEffect(() => {
+    setActiveTab(getTabFromPath(location.pathname));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location.pathname]);
+
+  const activeMeta = TAB_META[activeTab] || TAB_META.privacy;
 
   /* ─── style helpers ─── */
   const sectionTitle = {
@@ -88,29 +115,14 @@ const LegalPage = () => {
       }}
     >
       <Helmet>
-        <title>Legal, Privacy & Compliance | Thinkwires</title>
-        <meta
-          name="description"
-          content="Thinkwires privacy policies, terms of service, data security standards, GDPR compliance, and cookie management guidelines."
-        />
-        <meta
-          property="og:title"
-          content="Legal & Compliance | Thinkwires"
-        />
-        <meta
-          property="og:description"
-          content="Thinkwires privacy policies, terms of service, data security standards, GDPR compliance, and cookie management guidelines."
-        />
+        <title>{activeMeta.title}</title>
+        <meta name="description" content={activeMeta.description} />
+        <meta property="og:title" content={activeMeta.title} />
+        <meta property="og:description" content={activeMeta.description} />
         <meta property="og:image" content="https://thinkwires.com/og-image.jpg" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta
-          name="twitter:title"
-          content="Legal & Compliance | Thinkwires"
-        />
-        <meta
-          name="twitter:description"
-          content="Thinkwires privacy policies, terms of service, data security standards, and GDPR compliance."
-        />
+        <meta name="twitter:title" content={activeMeta.title} />
+        <meta name="twitter:description" content={activeMeta.description} />
         <meta name="twitter:image" content="https://thinkwires.com/og-image.jpg" />
       </Helmet>
       <Navbar />
@@ -456,6 +468,112 @@ const LegalPage = () => {
                 publish the modified Policy on its website.
               </p>
 
+              {/* ── DPDP Act 2023 (India) ── */}
+              <hr
+                style={{
+                  border: 'none',
+                  borderTop: '1px solid #e2e8f0',
+                  margin: '2.5rem 0',
+                }}
+              />
+              <h2 style={sectionTitle}>
+                Digital Personal Data Protection Act, 2023 (DPDP Act — India)
+              </h2>
+              <p style={paragraph}>
+                In compliance with India&rsquo;s{' '}
+                <strong>
+                  Digital Personal Data Protection Act, 2023 (DPDP Act)
+                </strong>{' '}
+                and applicable Rules, THINKWIRES acts as a{' '}
+                <strong>Data Fiduciary</strong> for digital personal data
+                collected from candidates, clients, and website visitors (
+                <strong>Data Principals</strong>).
+              </p>
+
+              <h3 style={subHeading}>
+                1. Itemized Notice &amp; Lawful Purposes (Section 5 &amp; 6)
+              </h3>
+              <p style={paragraph}>
+                We collect only the personal data strictly necessary for
+                specific, clear, and lawful purposes:
+              </p>
+              <ul style={listStyle}>
+                <li>
+                  <strong>Identity &amp; Contact Data:</strong> Name, email
+                  address, and phone number — used for candidate account
+                  creation, authentication (including Google Sign-In), and
+                  interview coordination.
+                </li>
+                <li>
+                  <strong>Career &amp; Resume Data:</strong> CV/resume files,
+                  skills, work history, and assessment responses — used for
+                  recruitment evaluation and client staffing matching.
+                </li>
+                <li>
+                  <strong>Consent Ledger:</strong> Explicit consent timestamps
+                  and policy version records. Consent is free, specific,
+                  informed, and unconditional.
+                </li>
+              </ul>
+
+              <h3 style={subHeading}>
+                2. Your Rights as a Data Principal (Sections 11&ndash;14)
+              </h3>
+              <ul style={listStyle}>
+                <li>
+                  <strong>Right to Access Information (Section 11):</strong>{' '}
+                  Download a full JSON summary of your stored personal data and
+                  application records anytime from{' '}
+                  <Link to="/candidate/profile" style={emailLink}>
+                    Candidate Profile &rarr; Privacy &amp; Data Rights
+                  </Link>
+                  .
+                </li>
+                <li>
+                  <strong>
+                    Right to Correction, Completion &amp; Erasure (Section 12):
+                  </strong>{' '}
+                  Update profile fields directly or trigger permanent account
+                  and PII erasure/anonymization from your Profile settings.
+                </li>
+                <li>
+                  <strong>Right to Withdraw Consent (Section 6(4)):</strong>{' '}
+                  Withdraw processing consent with one click in your Profile or
+                  by contacting our Grievance Officer.
+                </li>
+                <li>
+                  <strong>Right of Grievance Redressal (Section 13):</strong>{' '}
+                  Contact our Data Protection / Grievance Officer at{' '}
+                  <a href="mailto:dpo@thinkwires.com" style={emailLink}>
+                    dpo@thinkwires.com
+                  </a>{' '}
+                  (acknowledgment and resolution within statutory timelines). If
+                  unresolved, you may escalate to the{' '}
+                  <strong>Data Protection Board of India</strong>.
+                </li>
+                <li>
+                  <strong>Right to Nominate (Section 14):</strong> You may
+                  nominate an individual to exercise your rights in the event
+                  of death or incapacity by writing to{' '}
+                  <a href="mailto:dpo@thinkwires.com" style={emailLink}>
+                    dpo@thinkwires.com
+                  </a>
+                  .
+                </li>
+              </ul>
+
+              <h3 style={subHeading}>
+                3. Age &amp; Cross-Border Transfers (Sections 9 &amp; 16)
+              </h3>
+              <p style={paragraph}>
+                ThinkWires services are intended strictly for individuals aged{' '}
+                <strong>18 years and older</strong>. We do not knowingly
+                process personal data of children. Cross-border data transfers,
+                where required for global staffing operations, are restricted to
+                jurisdictions permitted by the Central Government and protected
+                by contractual and cryptographic safeguards.
+              </p>
+
               {/* ── Divider ── */}
               <hr
                 style={{
@@ -676,8 +794,78 @@ const LegalPage = () => {
               ═══════════════════════════════════════════════════════════════ */}
           {activeTab === 'terms' && (
             <div>
+              <h2 style={sectionTitle}>Platform Terms of Service</h2>
+              <p style={paragraph}>
+                Welcome to <strong>Thinkwires</strong> (operated by{' '}
+                <strong>THINKWIRES TECHNOLOGY PVT LTD</strong>). By accessing or
+                using our website, candidate portal, Google Sign-In, or staffing
+                services, you agree to these Terms of Service.
+              </p>
+
+              <h3 style={subHeading}>1. Eligibility &amp; Account Security</h3>
+              <ul style={listStyle}>
+                <li>
+                  You must be at least <strong>18 years of age</strong> to
+                  register a candidate account or submit job applications.
+                </li>
+                <li>
+                  You are responsible for maintaining the confidentiality of your
+                  login credentials and for all activity under your account.
+                </li>
+                <li>
+                  Information submitted in profiles, resumes, and assessments
+                  must be accurate, truthful, and non-infringing.
+                </li>
+              </ul>
+
+              <h3 style={subHeading}>2. Acceptable Use</h3>
+              <p style={paragraph}>
+                You agree not to misuse the platform, attempt unauthorized
+                access, scrape candidate or job data, upload malicious files,
+                or bypass technical assessments or security controls.
+              </p>
+
+              <h3 style={subHeading}>3. Privacy &amp; Data Protection</h3>
+              <p style={paragraph}>
+                Personal data submitted through Thinkwires is governed by our{' '}
+                <Link to="/privacy-policy" style={emailLink}>
+                  Privacy Policy &amp; DPDP Act, 2023 Notice
+                </Link>
+                . You may access, correct, withdraw consent, or erase your data
+                anytime via your Candidate Profile or{' '}
+                <a href="mailto:dpo@thinkwires.com" style={emailLink}>
+                  dpo@thinkwires.com
+                </a>
+                .
+              </p>
+
+              <h3 style={subHeading}>4. Intellectual Property &amp; Liability</h3>
+              <p style={paragraph}>
+                All Thinkwires trademarks, platform software, and assessment
+                content remain the property of THINKWIRES TECHNOLOGY PVT LTD.
+                To the extent permitted by law, Thinkwires provides the portal
+                on an &ldquo;as-available&rdquo; basis and does not guarantee
+                specific employment or placement outcomes.
+              </p>
+
+              <h3 style={subHeading}>5. Governing Law</h3>
+              <p style={paragraph}>
+                These Terms are governed by the laws of <strong>India</strong>,
+                including the Digital Personal Data Protection Act, 2023 and the
+                Information Technology Act, 2000, with courts at Noida / New
+                Delhi having exclusive jurisdiction.
+              </p>
+
+              <hr
+                style={{
+                  border: 'none',
+                  borderTop: '1px solid #e2e8f0',
+                  margin: '2.5rem 0',
+                }}
+              />
+
               <h2 style={sectionTitle}>
-                Terms of Service &amp; Anti-Bribery and Anti-Corruption Policy
+                Anti-Bribery and Anti-Corruption Policy
               </h2>
 
               <h3 style={subHeading}>1. Objective</h3>
