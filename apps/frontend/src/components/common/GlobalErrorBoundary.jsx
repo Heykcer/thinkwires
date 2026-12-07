@@ -24,12 +24,14 @@ class GlobalErrorBoundary extends Component {
   componentDidCatch(error, errorInfo) {
     this.setState({ errorInfo });
 
-    console.error('[GlobalErrorBoundary] Caught rendering exception:', {
-      error,
-      errorInfo,
-      time: new Date().toISOString(),
-      url: typeof window !== 'undefined' ? window.location.href : '',
-    });
+    if (import.meta.env?.DEV) {
+      console.error('[GlobalErrorBoundary] Caught rendering exception:', {
+        error,
+        errorInfo,
+        time: new Date().toISOString(),
+        url: typeof window !== 'undefined' ? window.location.href : '',
+      });
+    }
 
     if (typeof this.props.onError === 'function') {
       try {
@@ -63,17 +65,24 @@ class GlobalErrorBoundary extends Component {
   };
 
   handleCopyReport = () => {
+    const isDevOrTest = import.meta.env?.DEV || import.meta.env?.MODE === 'test';
     const { error, errorInfo } = this.state;
-    const report = {
-      product: 'Thinkwires Enterprise Platform',
-      timestamp: new Date().toISOString(),
-      url: typeof window !== 'undefined' ? window.location.href : '',
-      userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
-      errorName: error?.name || 'Error',
-      errorMessage: error?.message || 'Unknown error occurred',
-      stack: error?.stack || 'No stack trace available',
-      componentStack: errorInfo?.componentStack || 'No component stack available',
-    };
+    const report = isDevOrTest
+      ? {
+          product: 'Thinkwires Enterprise Platform',
+          timestamp: new Date().toISOString(),
+          url: typeof window !== 'undefined' ? window.location.href : '',
+          userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+          errorName: error?.name || 'Error',
+          errorMessage: error?.message || 'Unknown error occurred',
+          stack: error?.stack || 'No stack trace available',
+          componentStack: errorInfo?.componentStack || 'No component stack available',
+        }
+      : {
+          product: 'Thinkwires Enterprise Platform',
+          timestamp: new Date().toISOString(),
+          message: 'An unexpected application error occurred.',
+        };
 
     if (navigator?.clipboard?.writeText) {
       navigator.clipboard
@@ -93,6 +102,8 @@ class GlobalErrorBoundary extends Component {
   render() {
     const { hasError, error, errorInfo, showDetails, copied } = this.state;
     const { children, fallback } = this.props;
+    const allowDiagnostics =
+      Boolean(import.meta.env?.DEV) || import.meta.env?.MODE === 'test';
 
     if (hasError) {
       if (typeof fallback === 'function') {
@@ -169,43 +180,47 @@ class GlobalErrorBoundary extends Component {
                 Return Home
               </button>
 
-              <button
-                type="button"
-                className="tw-btn-error-ghost"
-                onClick={this.handleCopyReport}
-                id="btn-error-copy"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
-                {copied ? 'Diagnostic Copied!' : 'Copy Error Details'}
-              </button>
-            </div>
-
-            <div>
-              <button
-                type="button"
-                className="tw-error-diagnostics-toggle"
-                onClick={this.toggleDetails}
-                aria-expanded={showDetails}
-              >
-                <span>{showDetails ? '▲ Hide Technical Details' : '▼ View Technical Diagnostics'}</span>
-              </button>
-
-              {showDetails && (
-                <div className="tw-error-diagnostics-drawer">
-                  <strong>Error: {error?.name || 'Error'}: {error?.message}</strong>
-                  {error?.stack && <pre>{error.stack}</pre>}
-                  {errorInfo?.componentStack && (
-                    <div className="tw-diagnostics-stack">
-                      <strong>Component Stack:</strong>
-                      <pre>{errorInfo.componentStack}</pre>
-                    </div>
-                  )}
-                </div>
+              {allowDiagnostics && (
+                <button
+                  type="button"
+                  className="tw-btn-error-ghost"
+                  onClick={this.handleCopyReport}
+                  id="btn-error-copy"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  {copied ? 'Diagnostic Copied!' : 'Copy Error Details'}
+                </button>
               )}
             </div>
+
+            {allowDiagnostics && (
+              <div>
+                <button
+                  type="button"
+                  className="tw-error-diagnostics-toggle"
+                  onClick={this.toggleDetails}
+                  aria-expanded={showDetails}
+                >
+                  <span>{showDetails ? '▲ Hide Technical Details' : '▼ View Technical Diagnostics'}</span>
+                </button>
+
+                {showDetails && (
+                  <div className="tw-error-diagnostics-drawer">
+                    <strong>Error: {error?.name || 'Error'}: {error?.message}</strong>
+                    {error?.stack && <pre>{error.stack}</pre>}
+                    {errorInfo?.componentStack && (
+                      <div className="tw-diagnostics-stack">
+                        <strong>Component Stack:</strong>
+                        <pre>{errorInfo.componentStack}</pre>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       );

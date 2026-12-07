@@ -86,23 +86,30 @@ export const GlobalErrorProvider = ({ children }) => {
         return;
       }
 
-      console.error('[GlobalErrorContext] Unhandled Promise Rejection:', event.reason);
+      const allowRawDetails =
+        Boolean(import.meta.env?.DEV) || import.meta.env?.MODE === 'test';
 
-      const message =
+      if (allowRawDetails) {
+        console.error('[GlobalErrorContext] Unhandled Promise Rejection:', event.reason);
+      }
+
+      const rawMessage =
         event.reason?.message ||
         (typeof event.reason === 'string' ? event.reason : 'An asynchronous task encountered an unhandled error.');
 
       // Check if it's a known network connection failure
       const isNetworkError =
-        message.includes('Failed to fetch') ||
-        message.includes('NetworkError') ||
-        message.includes('ECONNREFUSED');
+        rawMessage.includes('Failed to fetch') ||
+        rawMessage.includes('NetworkError') ||
+        rawMessage.includes('ECONNREFUSED');
 
       showError(
         isNetworkError
           ? 'Network connectivity lost or server temporarily unavailable. Please verify your connection.'
-          : message,
-        isNetworkError ? 'Network Disruption' : 'Background Task Error'
+          : allowRawDetails
+            ? rawMessage
+            : 'Something went wrong while completing that action. Please try again.',
+        isNetworkError ? 'Network Disruption' : 'Action Failed'
       );
     };
 
@@ -115,13 +122,15 @@ export const GlobalErrorProvider = ({ children }) => {
         return;
       }
 
-      console.error('[GlobalErrorContext] Uncaught Global Window Error:', {
-        message: event.message,
-        filename: event.filename,
-        lineno: event.lineno,
-        colno: event.colno,
-        error: event.error,
-      });
+      if (import.meta.env?.DEV) {
+        console.error('[GlobalErrorContext] Uncaught Global Window Error:', {
+          message: event.message,
+          filename: event.filename,
+          lineno: event.lineno,
+          colno: event.colno,
+          error: event.error,
+        });
+      }
 
       // Avoid showing toast if it originated inside React component rendering (caught by ErrorBoundary)
       if (event.error?.name === 'ChunkLoadError' || event.message?.includes('Loading chunk')) {
