@@ -112,5 +112,6 @@ export default {
   CANDIDATE_JWT_SECRET: process.env.CANDIDATE_JWT_SECRET || process.env.JWT_CANDIDATE_SECRET,
   COOKIE_SAME_SITE: process.env.COOKIE_SAME_SITE,
   ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS,
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || '',
 };
 

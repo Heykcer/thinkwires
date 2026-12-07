@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -6,6 +6,7 @@ import { loginUser, clearAuthError } from '../../store/slices/authSlice';
 import { getSafeRedirectUrl } from '../../utils/redirectUtil';
 import Navbar from '../../components/common/Navbar';
 import Footer from '../../components/common/Footer';
+import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
 import './auth.css';
 
 const LoginPage = () => {
@@ -84,6 +85,14 @@ const LoginPage = () => {
 
   const showError = (field) =>
     (touched[field] || submitted) && fieldErrors[field];
+
+  const handleGoogleSuccess = useCallback(() => {
+    const destination = getSafeRedirectUrl(
+      searchParams,
+      '/candidate/dashboard'
+    );
+    navigate(destination, { replace: true });
+  }, [navigate, searchParams]);
 
   return (
     <div className="tw-split-auth-page">
@@ -348,6 +357,11 @@ const LoginPage = () => {
                   'Sign In to Candidate Dashboard'
                 )}
               </button>
+
+              <GoogleSignInButton
+                mode="signin"
+                onSuccess={handleGoogleSuccess}
+              />
             </form>
 
             <div className="tw-switch-prompt">

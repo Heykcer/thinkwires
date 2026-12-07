@@ -27,7 +27,7 @@ describe('Auth API (Integration Tests)', () => {
       expect(res.body.error).toMatch(/valid email/i);
     });
 
-    it('returns 400 when password is under 12 characters', async () => {
+    it('returns 400 when password is under 8 characters', async () => {
       const res = await api.post('/api/auth/register').send({
         name: 'Short Pass User',
         email: 'shortpass@thinkwires.com',
@@ -35,7 +35,7 @@ describe('Auth API (Integration Tests)', () => {
       });
 
       expect(res.status).toBe(400);
-      expect(res.body.error).toMatch(/at least 12 characters/i);
+      expect(res.body.error).toMatch(/at least 8 characters/i);
     });
 
     it('returns 400 when confirmPassword does not match password', async () => {

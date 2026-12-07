@@ -177,6 +177,51 @@ export const registerUser = createAsyncThunk(
 );
 
 /**
+ * Google Sign-In / Sign-Up for Candidate
+ */
+export const googleAuthUser = createAsyncThunk(
+  'auth/googleAuthUser',
+  async ({ credential }, { rejectWithValue }) => {
+    try {
+      const apiBase = getApiBaseUrl();
+      const response = await fetch(`${apiBase}/auth/google`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ credential }),
+      });
+
+      let data;
+      try {
+        data = await safeParseJson(response, 'Google authentication failed');
+      } catch (parseErr) {
+        return rejectWithValue(parseErr.message);
+      }
+
+      if (!response.ok) {
+        return rejectWithValue(
+          data.error || 'Google authentication failed. Please try again.'
+        );
+      }
+
+      if (data.token) {
+        setCandidateToken(data.token);
+      }
+      if (data.csrfToken) {
+        setCsrfToken(data.csrfToken);
+      }
+      setCandidateSessionHint(true);
+
+      return data.candidate;
+    } catch (err) {
+      return rejectWithValue(
+        err.message || 'Network error during Google authentication.'
+      );
+    }
+  }
+);
+
+/**
  * Logout Candidate
  */
 export const logoutUser = createAsyncThunk(
@@ -315,6 +360,23 @@ const authSlice = createSlice({
       .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || 'Registration failed';
+      });
+
+    // Google OAuth
+    builder
+      .addCase(googleAuthUser.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(googleAuthUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.isAuthenticated = true;
+        state.user = action.payload;
+        state.error = null;
+      })
+      .addCase(googleAuthUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || 'Google authentication failed';
       });
 
     // Logout

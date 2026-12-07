@@ -15,6 +15,7 @@ import {
   setCsrfCookie,
   clearCsrfCookie,
 } from '../middlewares/csrf.middleware.js';
+import { verifyGoogleIdToken } from '../utils/googleAuth.util.js';
 
 // In-memory fallback if MongoDB is offline during local development
 const localDevCandidates = new Map();
@@ -45,12 +46,12 @@ export const registerCandidate = async (req, res) => {
         .status(400)
         .json({ success: false, error: 'A valid email address is required.' });
     }
-    if (!password || password.length < 12) {
+    if (!password || password.length < 8) {
       return res
         .status(400)
         .json({
           success: false,
-          error: 'Password must be at least 12 characters long.',
+          error: 'Password must be at least 8 characters long.',
         });
     }
     if (confirmPassword && password !== confirmPassword) {
@@ -169,6 +170,14 @@ export const loginCandidate = async (req, res) => {
       });
     }
 
+    if (!candidate.password) {
+      return res.status(401).json({
+        success: false,
+        error:
+          'This account uses Google Sign-In. Please continue with Google or reset your password.',
+      });
+    }
+
     const isMatch = await comparePassword(password, candidate.password);
     if (!isMatch) {
       return res.status(401).json({
@@ -203,6 +212,141 @@ export const loginCandidate = async (req, res) => {
     return res.status(500).json({
       success: false,
       error: 'An error occurred during login. Please try again.',
+    });
+  }
+};
+
+export const googleAuthCandidate = async (req, res) => {
+  try {
+    const { credential } = req.body || {};
+
+    if (!credential || typeof credential !== 'string') {
+      return res.status(400).json({
+        success: false,
+        error: 'Google credential token is required.',
+      });
+    }
+
+    if (
+      mongoose.connection.readyState !== 1 &&
+      process.env.NODE_ENV === 'production'
+    ) {
+      return res.status(503).json({
+        success: false,
+        error:
+          'Database connection temporarily unavailable. Please retry your request.',
+        retryAfterSeconds: 5,
+      });
+    }
+
+    let googleProfile;
+    try {
+      googleProfile = await verifyGoogleIdToken(credential);
+    } catch (verifyErr) {
+      if (verifyErr.code === 'GOOGLE_AUTH_NOT_CONFIGURED') {
+        return res.status(503).json({
+          success: false,
+          error: verifyErr.message,
+        });
+      }
+      return res.status(401).json({
+        success: false,
+        error: verifyErr.message || 'Invalid Google sign-in token.',
+      });
+    }
+
+    const { sub: googleId, email: cleanEmail, name, picture } = googleProfile;
+    let candidate = null;
+    let isNewUser = false;
+
+    if (mongoose.connection.readyState === 1) {
+      candidate = await Candidate.findOne({
+        $or: [{ googleId }, { email: cleanEmail }],
+      });
+
+      if (!candidate) {
+        isNewUser = true;
+        candidate = await Candidate.create({
+          name,
+          email: cleanEmail,
+          authProvider: 'google',
+          googleId,
+          avatarUrl: picture,
+          avatarType: picture ? 'custom' : 'monogram',
+          status: 'Applied',
+        });
+      } else {
+        let dirty = false;
+        if (!candidate.googleId) {
+          candidate.googleId = googleId;
+          dirty = true;
+        }
+        if (!candidate.avatarUrl && picture) {
+          candidate.avatarUrl = picture;
+          if (!candidate.avatarType || candidate.avatarType === 'monogram') {
+            candidate.avatarType = 'custom';
+          }
+          dirty = true;
+        }
+        if (dirty) {
+          await candidate.save();
+        }
+      }
+    } else {
+      candidate = localDevCandidates.get(cleanEmail);
+      if (!candidate) {
+        isNewUser = true;
+        candidate = {
+          _id: 'cand_' + Date.now(),
+          id: 'cand_' + Date.now(),
+          name,
+          email: cleanEmail,
+          authProvider: 'google',
+          googleId,
+          phone: '',
+          avatarUrl: picture,
+          avatarType: picture ? 'custom' : 'monogram',
+          status: 'Applied',
+          technicalSkills: [],
+          experience: 0,
+          createdAt: new Date(),
+        };
+        localDevCandidates.set(cleanEmail, candidate);
+      }
+    }
+
+    const token = generateCandidateToken(candidate);
+    setAuthCookie(res, token);
+    const csrfToken = generateCsrfToken();
+    setCsrfCookie(res, csrfToken);
+
+    return res.status(isNewUser ? 201 : 200).json({
+      success: true,
+      isNewUser,
+      message: isNewUser
+        ? 'Account created with Google! Welcome to Thinkwires.'
+        : 'Welcome back!',
+      token,
+      csrfToken,
+      candidate: {
+        id: candidate._id || candidate.id,
+        name: candidate.name,
+        email: candidate.email,
+        phone: candidate.phone || '',
+        currentRole: candidate.currentRole,
+        technicalSkills: candidate.technicalSkills || [],
+        experience: candidate.experience || 0,
+        status: candidate.status,
+        avatarUrl: candidate.avatarUrl || '',
+        authProvider: candidate.authProvider || 'google',
+      },
+    });
+  } catch (error) {
+    console.error('Candidate Google auth error:', error);
+    return res.status(500).json({
+      success: false,
+      error:
+        'An error occurred during Google authentication. Please try again.',
     });
   }
 };
@@ -361,10 +505,10 @@ export const resetPassword = async (req, res) => {
       });
     }
 
-    if (password.length < 12) {
+    if (password.length < 8) {
       return res.status(400).json({
         success: false,
-        error: 'Password must be at least 12 characters long.',
+        error: 'Password must be at least 8 characters long.',
       });
     }
 

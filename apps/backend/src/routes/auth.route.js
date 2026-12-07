@@ -8,6 +8,7 @@ import {
 import {
   registerCandidate,
   loginCandidate,
+  googleAuthCandidate,
   getMe,
   logoutCandidate,
   forgotPassword,
@@ -24,6 +25,7 @@ router.get('/csrf-token', getCsrfTokenHandler);
 // Candidate Registration & Login
 router.post('/register', candidateRegisterRateLimiter, registerCandidate);
 router.post('/login', candidateLoginRateLimiter, loginCandidate);
+router.post('/google', candidateLoginRateLimiter, googleAuthCandidate);
 router.post('/logout', logoutCandidate);
 
 // Password recovery

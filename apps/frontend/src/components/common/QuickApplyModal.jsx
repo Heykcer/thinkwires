@@ -288,9 +288,9 @@ const QuickApplyModal = ({ isOpen, onClose, jobData = {}, roleTitle = '' }) => {
       let candidateSessionActive = isAuthenticated;
 
       if (!candidateSessionActive) {
-        if (!password || password.length < 12) {
+        if (!password || password.length < 8) {
           setError(
-            'To track your interview status, please enter a password of at least 12 characters.'
+            'To track your interview status, please enter a password of at least 8 characters.'
           );
           setSubmitting(false);
           return;
@@ -772,7 +772,7 @@ const QuickApplyModal = ({ isOpen, onClose, jobData = {}, roleTitle = '' }) => {
                     id="quick-apply-password"
                     type="password"
                     required
-                    placeholder="Enter account password (min. 12 characters)"
+                    placeholder="Enter account password (min. 8 characters)"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     autoComplete={guestMode === 'register' ? 'new-password' : 'current-password'}

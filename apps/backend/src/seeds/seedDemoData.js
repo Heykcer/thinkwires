@@ -29,10 +29,10 @@ export const validateSuperadminPasswordStrength = (password) => {
   if (!password || typeof password !== 'string') {
     return { isValid: false, error: 'INITIAL_SUPERADMIN_PASSWORD must be a non-empty string.' };
   }
-  if (password.length < 16) {
+  if (password.length < 8) {
     return {
       isValid: false,
-      error: 'INITIAL_SUPERADMIN_PASSWORD must be at least 16 characters long.',
+      error: 'INITIAL_SUPERADMIN_PASSWORD must be at least 8 characters long.',
     };
   }
   if (!/[A-Z]/.test(password)) {
@@ -107,7 +107,7 @@ export const seedDatabase = async () => {
 
   const passwordValidation = validateSuperadminPasswordStrength(rawAdminPassword);
   if (!passwordValidation.isValid) {
-    const errorMsg = `Refusing seed: INITIAL_SUPERADMIN_PASSWORD cannot be a known default, demo password, or under 16 characters. (${passwordValidation.error})`;
+    const errorMsg = `Refusing seed: INITIAL_SUPERADMIN_PASSWORD cannot be a known default, demo password, or under 8 characters. (${passwordValidation.error})`;
     console.error(`🚨 [FATAL SECURITY DEFENSE] ${errorMsg}`);
     throw new Error(errorMsg);
   }

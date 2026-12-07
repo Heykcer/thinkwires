@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -6,6 +6,7 @@ import { registerUser, clearAuthError } from '../../store/slices/authSlice';
 import { getSafeRedirectUrl } from '../../utils/redirectUtil';
 import Navbar from '../../components/common/Navbar';
 import Footer from '../../components/common/Footer';
+import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
 import './auth.css';
 
 const RegisterPage = () => {
@@ -54,16 +55,16 @@ const RegisterPage = () => {
   const evaluatePassword = (pwd) => {
     if (!pwd) return { score: 0, label: 'Not entered', colorClass: '' };
     let score = 0;
+    if (pwd.length >= 8) score += 1;
     if (pwd.length >= 12) score += 1;
-    if (pwd.length >= 16) score += 1;
     if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score += 1;
     if (/\d/.test(pwd)) score += 1;
     if (/[^A-Za-z0-9]/.test(pwd)) score += 1;
 
-    if (pwd.length < 12) {
+    if (pwd.length < 8) {
       return {
         score: 1,
-        label: 'Requires 12+ chars',
+        label: 'Requires 8+ chars',
         colorClass: 'active-weak',
       };
     }
@@ -101,8 +102,8 @@ const RegisterPage = () => {
     }
     if (!formData.password) {
       errors.password = 'Password is required.';
-    } else if (formData.password.length < 12) {
-      errors.password = 'Password must be at least 12 characters long.';
+    } else if (formData.password.length < 8) {
+      errors.password = 'Password must be at least 8 characters long.';
     }
     if (!formData.confirmPassword) {
       errors.confirmPassword = 'Confirmation password is required.';
@@ -113,6 +114,14 @@ const RegisterPage = () => {
   };
 
   const fieldErrors = getFieldErrors();
+
+  const handleGoogleSuccess = useCallback(() => {
+    const destination = getSafeRedirectUrl(
+      searchParams,
+      '/candidate/dashboard'
+    );
+    navigate(destination, { replace: true });
+  }, [navigate, searchParams]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -417,7 +426,7 @@ const RegisterPage = () => {
                       fontWeight: 500,
                     }}
                   >
-                    Minimum 12 characters
+                    Minimum 8 characters
                   </span>
                 </label>
                 <div className="tw-input-container">
@@ -426,7 +435,7 @@ const RegisterPage = () => {
                     name="password"
                     type={showPassword ? 'text' : 'password'}
                     className={`tw-field-input ${showError('password') ? 'tw-field-input-error' : ''}`}
-                    placeholder="Create a strong password (12+ characters)"
+                    placeholder="Create a strong password (8+ characters)"
                     value={formData.password}
                     onChange={handleChange}
                     onBlur={() => handleBlur('password')}
@@ -608,6 +617,11 @@ const RegisterPage = () => {
                   'Create Candidate Account'
                 )}
               </button>
+
+              <GoogleSignInButton
+                mode="signup"
+                onSuccess={handleGoogleSuccess}
+              />
 
               {/* Data Privacy Statement */}
               <p className="tw-privacy-statement">

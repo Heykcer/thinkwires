@@ -57,12 +57,12 @@ describe('Critical Security Defense: Superadmin Credentials & Seeding Hardening'
       );
     });
 
-    it('fails safely when INITIAL_SUPERADMIN_PASSWORD is under 16 characters', async () => {
+    it('fails safely when INITIAL_SUPERADMIN_PASSWORD is under 8 characters', async () => {
       process.env.INITIAL_SUPERADMIN_EMAIL = 'superadmin@thinkwires.com';
-      process.env.INITIAL_SUPERADMIN_PASSWORD = 'Short1!pass';
+      process.env.INITIAL_SUPERADMIN_PASSWORD = 'Short1!';
 
       await expect(seedDatabase()).rejects.toThrow(
-        /must be at least 16 characters long/i
+        /must be at least 8 characters long/i
       );
     });
 
