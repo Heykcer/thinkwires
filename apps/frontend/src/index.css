@@ -4341,8 +4341,12 @@ textarea {
     flex-direction: column;
     align-items: stretch;
     gap: 1.5rem;
-    max-height: calc(100vh - 80px);
+    max-height: calc(100vh - 105px);
+    max-height: calc(100dvh - 105px);
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2.75rem;
     z-index: 50;
     margin-left: 0;
   }
@@ -4872,17 +4876,8 @@ textarea {
     align-items: center;
   }
 
-  .Openings-cardFooter {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
-  }
-
-  .Openings-applyBtn {
-    width: 100%;
-    text-align: center;
-  }
-
+  .JobCard-footer,
+  .Openings-cardFooter,
   .JobCard-card--home .JobCard-footer,
   .Openings-card--home .JobCard-footer {
     flex-direction: column;
@@ -4890,10 +4885,38 @@ textarea {
     gap: 0.75rem;
   }
 
+  .JobCard-primaryActions,
+  .Openings-footerActions,
   .JobCard-card--home .JobCard-primaryActions,
   .Openings-card--home .JobCard-primaryActions {
+    flex-direction: column;
+    align-items: stretch;
     width: 100%;
-    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .JobCard-applyBtn,
+  .Openings-applyBtn {
+    width: 100%;
+    height: 40px;
+    text-align: center;
+  }
+
+  .JobCard-viewSpecBtn,
+  .Openings-viewSpecBtn {
+    width: 100%;
+    justify-content: center;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .BlogPage-modalFooter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .BlogPage-modalBookmarkBtn,
+  .BlogPage-modalDoneBtn {
+    width: 100%;
   }
 }
 
@@ -10778,30 +10801,42 @@ textarea {
 
 .BlogPage-modalFooter {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
   margin-top: 2rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--color-outline-variant);
 }
 
 .BlogPage-modalBookmarkBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   padding: 0.65rem 1.25rem;
   border-radius: 10px;
   border: 1px solid var(--color-outline-variant);
   background: var(--color-surface-container-low);
   color: var(--color-on-surface);
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .BlogPage-modalDoneBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   padding: 0.65rem 1.5rem;
   border-radius: 10px;
   background: #2563eb;
   color: #ffffff;
   border: none;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -20921,9 +20956,11 @@ textarea {
 .NewHero-container {
   position: relative;
   z-index: 10;
+  width: 100%;
   max-width: 1280px;
   margin: 0 auto;
   padding: 0 1.5rem;
+  box-sizing: border-box;
 }
 
 @media (min-width: 1024px) {
@@ -21580,6 +21617,9 @@ textarea {
 .NewHero-searchContainer {
   position: relative;
   z-index: 40;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   margin-top: 3rem;
   padding: 1rem;
   border-radius: var(--rounded-xl, 1rem);
@@ -21597,14 +21637,15 @@ textarea {
 
 .NewHero-searchForm {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
   gap: 0.75rem;
   align-items: center;
 }
 
 @media (min-width: 768px) {
   .NewHero-searchForm {
-    grid-template-columns: 1.35fr 1fr 1fr auto;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr) auto;
     gap: 0.875rem;
   }
 }
@@ -21613,6 +21654,9 @@ textarea {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 0.75rem 1rem;
   background-color: var(--color-surface-container-low, #f3f2fe);
   border-radius: var(--rounded-md, 0.625rem);
@@ -21661,6 +21705,7 @@ textarea {
 
 .NewHero-fieldInput {
   width: 100%;
+  min-width: 0;
   background: transparent;
   border: none;
   font-size: 0.875rem;
