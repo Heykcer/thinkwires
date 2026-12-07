@@ -1,11 +1,32 @@
 import json
 import logging
 import re
+import time
 from typing import Any, Dict, List, Optional
 import httpx
 from app.config import settings
 
 logger = logging.getLogger("thinkwires.ai_services.llm")
+
+_shared_http_client: Optional[httpx.AsyncClient] = None
+
+
+def get_shared_http_client() -> httpx.AsyncClient:
+    """Returns a reusable pooled AsyncClient to avoid per-request TCP/TLS handshakes."""
+    global _shared_http_client
+    if _shared_http_client is None or _shared_http_client.is_closed:
+        _shared_http_client = httpx.AsyncClient(
+            limits=httpx.Limits(max_connections=20, max_keepalive_connections=10),
+        )
+    return _shared_http_client
+
+
+async def close_shared_http_client() -> None:
+    """Closes the shared AsyncClient cleanly on application shutdown."""
+    global _shared_http_client
+    if _shared_http_client is not None and not _shared_http_client.is_closed:
+        await _shared_http_client.aclose()
+        _shared_http_client = None
 
 
 def extract_json_from_llm_response(text: str) -> Optional[Dict[str, Any]]:
@@ -163,13 +184,15 @@ def get_available_providers() -> List[LLMProvider]:
 async def execute_chat_completion_with_fallback(
     prompt: str,
     system_instruction: Optional[str] = None,
-    timeout_seconds: float = 12.0,
+    timeout_seconds: float = 10.0,
     temperature: float = 0.1,
+    max_tokens: int = 750,
+    total_budget_seconds: float = 14.0,
 ) -> Optional[Dict[str, Any]]:
     """
     Executes a structured JSON LLM completion with an automatic fallback cascade.
-    Tries providers in sequence (Groq -> Gemini -> OpenRouter -> Ollama -> OpenAI).
-    Returns parsed JSON dict on success, or None if all providers fail/exhausted.
+    Uses a shared pooled HTTP client, enforces max_tokens, and respects an overall
+    cascade deadline budget so failures fall back to deterministic heuristics quickly.
     """
     providers = get_available_providers()
     if not providers:
@@ -181,7 +204,16 @@ async def execute_chat_completion_with_fallback(
         messages.append({"role": "system", "content": system_instruction})
     messages.append({"role": "user", "content": prompt})
 
+    client = get_shared_http_client()
+    deadline = time.monotonic() + total_budget_seconds
+
     for provider in providers:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0.5:
+            logger.warning("[LLM Engine] Cascade time budget exhausted; falling back to heuristics.")
+            break
+
+        per_attempt_timeout = min(timeout_seconds, remaining)
         endpoint = f"{provider.base_url}/chat/completions"
         logger.info(f"[LLM Engine] Calling provider '{provider.name}' ({provider.model})...")
 
@@ -189,36 +221,36 @@ async def execute_chat_completion_with_fallback(
             "model": provider.model,
             "messages": messages,
             "temperature": temperature,
+            "max_tokens": max_tokens,
         }
         if provider.supports_json_object:
             payload["response_format"] = {"type": "json_object"}
 
         try:
-            async with httpx.AsyncClient(timeout=timeout_seconds) as client:
-                response = await client.post(
-                    endpoint,
-                    headers=provider.get_headers(),
-                    json=payload,
-                )
+            response = await client.post(
+                endpoint,
+                headers=provider.get_headers(),
+                json=payload,
+                timeout=per_attempt_timeout,
+            )
 
-                if response.status_code == 200:
-                    data = response.json()
-                    choices = data.get("choices", [])
-                    if choices:
-                        content = choices[0].get("message", {}).get("content", "")
-                        parsed = extract_json_from_llm_response(content)
-                        if parsed:
-                            logger.info(f"[LLM Engine] Successfully parsed structured response from '{provider.name}'")
-                            return parsed
-                        else:
-                            logger.warning(
-                                f"[LLM Engine] '{provider.name}' returned non-JSON text. Falling back to next provider."
-                            )
-                else:
-                    logger.warning(
-                        f"[LLM Engine] '{provider.name}' responded with HTTP {response.status_code}: "
-                        f"{response.text[:200]}. Cascading to fallback provider..."
-                    )
+            if response.status_code == 200:
+                data = response.json()
+                choices = data.get("choices", [])
+                if choices:
+                    content = choices[0].get("message", {}).get("content", "")
+                    parsed = extract_json_from_llm_response(content)
+                    if parsed:
+                        logger.info(f"[LLM Engine] Successfully parsed structured response from '{provider.name}'")
+                        return parsed
+                    else:
+                        logger.warning(
+                            f"[LLM Engine] '{provider.name}' returned non-JSON text. Falling back to next provider."
+                        )
+            else:
+                logger.warning(
+                    f"[LLM Engine] '{provider.name}' responded with HTTP {response.status_code}. Cascading to fallback provider..."
+                )
         except Exception as e:
             logger.warning(f"[LLM Engine] Error communicating with '{provider.name}': {e}. Cascading to fallback...")
 

@@ -261,6 +261,29 @@ class AIServiceClient {
   }
 
   /**
+   * Builds internal headers with HMAC-SHA256 request signature & anti-replay timestamp.
+   */
+  getSignedInternalHeaders(method = 'POST', endpointPath = '', bodyOrMultipart = '', customHeaders = {}) {
+    const headers = this.getInternalHeaders(customHeaders);
+    const secret = headers['X-Internal-AI-Key'];
+    if (!secret) return headers;
+
+    const normalizedPath = `/${String(endpointPath).replace(/^\/+/, '')}`;
+    const timestamp = Math.floor(Date.now() / 1000).toString();
+    const bodyDigest =
+      bodyOrMultipart === 'multipart'
+        ? 'multipart'
+        : crypto.createHash('sha256').update(String(bodyOrMultipart || ''), 'utf8').digest('hex');
+
+    const canonical = `${timestamp}.${String(method).toUpperCase()}.${normalizedPath}.${bodyDigest}`;
+    const signature = crypto.createHmac('sha256', secret).update(canonical, 'utf8').digest('hex');
+
+    headers['X-Internal-AI-Timestamp'] = timestamp;
+    headers['X-Internal-AI-Signature'] = signature;
+    return headers;
+  }
+
+  /**
    * Parse resume file or text into structured candidate fields
    * @param {Buffer|null} fileBuffer - Binary buffer of uploaded resume file
    * @param {string} originalname - Original file name (e.g. resume.pdf)
@@ -282,7 +305,7 @@ class AIServiceClient {
 
         const response = await fetch(this.resolveUrl('api/resume/parse'), {
           method: 'POST',
-          headers: this.getInternalHeaders(),
+          headers: this.getSignedInternalHeaders('POST', '/api/resume/parse', 'multipart'),
           body: formData,
           signal: AbortSignal.timeout(10000),
         });
@@ -301,7 +324,7 @@ class AIServiceClient {
 
         const response = await fetch(this.resolveUrl('api/resume/parse'), {
           method: 'POST',
-          headers: this.getInternalHeaders(),
+          headers: this.getSignedInternalHeaders('POST', '/api/resume/parse', 'multipart'),
           body: formData,
           signal: AbortSignal.timeout(10000),
         });
@@ -345,10 +368,13 @@ class AIServiceClient {
     };
 
     try {
+      const bodyStr = JSON.stringify(payload);
       const response = await fetch(this.resolveUrl('api/resume/match-score'), {
         method: 'POST',
-        headers: this.getInternalHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify(payload),
+        headers: this.getSignedInternalHeaders('POST', '/api/resume/match-score', bodyStr, {
+          'Content-Type': 'application/json',
+        }),
+        body: bodyStr,
         signal: AbortSignal.timeout(8000),
       });
 
@@ -380,10 +406,13 @@ class AIServiceClient {
     };
 
     try {
+      const bodyStr = JSON.stringify(payload);
       const response = await fetch(this.resolveUrl('api/screening/evaluate-candidate'), {
         method: 'POST',
-        headers: this.getInternalHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify(payload),
+        headers: this.getSignedInternalHeaders('POST', '/api/screening/evaluate-candidate', bodyStr, {
+          'Content-Type': 'application/json',
+        }),
+        body: bodyStr,
         signal: AbortSignal.timeout(10000),
       });
 
@@ -464,12 +493,15 @@ class AIServiceClient {
     };
 
     try {
+      const bodyStr = JSON.stringify(payload);
       const response = await fetch(
         this.resolveUrl('api/screening/generate-test'),
         {
           method: 'POST',
-          headers: this.getInternalHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify(payload),
+          headers: this.getSignedInternalHeaders('POST', '/api/screening/generate-test', bodyStr, {
+            'Content-Type': 'application/json',
+          }),
+          body: bodyStr,
           signal: AbortSignal.timeout(8000),
         }
       );
@@ -499,12 +531,15 @@ class AIServiceClient {
     };
 
     try {
+      const bodyStr = JSON.stringify(payload);
       const response = await fetch(
         this.resolveUrl('api/screening/evaluate-test'),
         {
           method: 'POST',
-          headers: this.getInternalHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify(payload),
+          headers: this.getSignedInternalHeaders('POST', '/api/screening/evaluate-test', bodyStr, {
+            'Content-Type': 'application/json',
+          }),
+          body: bodyStr,
           signal: AbortSignal.timeout(8000),
         }
       );

@@ -1,5 +1,5 @@
 from typing import Optional
-from fastapi import APIRouter, File, UploadFile, Form
+from fastapi import APIRouter, File, UploadFile, Form, HTTPException, status
 
 from app.schemas.resume import (
     ParsedResumeResponse,
@@ -10,6 +10,8 @@ from app.services.resume_parser import parse_resume_content
 from app.services.match_scorer import calculate_match_score
 
 router = APIRouter(prefix="/api/resume", tags=["Resume Parsing & ATS Matching"])
+MAX_RESUME_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB DoS guard
+
 
 @router.post("/parse", response_model=ParsedResumeResponse)
 async def parse_resume_endpoint(
@@ -23,7 +25,12 @@ async def parse_resume_endpoint(
     file_bytes = None
     filename = None
     if file:
-        file_bytes = await file.read()
+        file_bytes = await file.read(MAX_RESUME_UPLOAD_BYTES + 1)
+        if len(file_bytes) > MAX_RESUME_UPLOAD_BYTES:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail="Uploaded resume exceeds maximum allowed size of 10 MB.",
+            )
         filename = file.filename
 
     parsed = await parse_resume_content(
