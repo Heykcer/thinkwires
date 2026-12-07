@@ -1,5 +1,6 @@
 import express from 'express';
 import requireAuth, { requireRole } from '../middlewares/auth.middleware.js';
+import { downloadResume } from '../controllers/candidatePortal.controller.js';
 import {
   getDashboardOverview,
   getEmployees,
@@ -122,6 +123,7 @@ router.put('/employees/:id', manpowerGuard, updateEmployee);
 router.delete('/employees/:id', manpowerGuard, deleteEmployee);
 
 router.get('/candidates', manpowerGuard, getCandidates);
+router.get('/resumes/:filename', manpowerGuard, downloadResume);
 router.get('/applications', manpowerGuard, getApplicationPipeline);
 router.get('/candidates/:id/dossier', manpowerGuard, getCandidateDossier);
 router.post('/candidates/:id/re-evaluate', manpowerGuard, reEvaluateCandidate);

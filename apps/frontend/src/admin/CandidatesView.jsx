@@ -49,6 +49,21 @@ const CandidatesView = () => {
   const [evaluationModalCandidateId, setEvaluationModalCandidateId] = useState(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
 
+  useEffect(() => {
+    if (!modalOpen && !importModalOpen && !selectedCandidate && !deleteConfirmId) {
+      return undefined;
+    }
+    const handleEsc = (e) => {
+      if (e.key !== 'Escape') return;
+      if (deleteConfirmId) setDeleteConfirmId(null);
+      else if (selectedCandidate) setSelectedCandidate(null);
+      else if (importModalOpen) setImportModalOpen(false);
+      else if (modalOpen) setModalOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [modalOpen, importModalOpen, selectedCandidate, deleteConfirmId]);
+
   // Form State
   const [formData, setFormData] = useState({
     name: '',
@@ -1171,7 +1186,7 @@ const CandidatesView = () => {
                           maxWidth: '200px',
                         }}
                       >
-                        {(cand.technicalSkills || []).map((sk, idx) => (
+                        {(cand.technicalSkills || []).slice(0, 4).map((sk, idx) => (
                           <span
                             key={idx}
                             style={{
@@ -1185,6 +1200,20 @@ const CandidatesView = () => {
                             {sk}
                           </span>
                         ))}
+                        {(cand.technicalSkills || []).length > 4 && (
+                          <span
+                            style={{
+                              fontSize: '0.65rem',
+                              padding: '0.1rem 0.35rem',
+                              borderRadius: '4px',
+                              backgroundColor: '#E2E8F0',
+                              color: '#334155',
+                              fontWeight: 600,
+                            }}
+                          >
+                            +{cand.technicalSkills.length - 4}
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td data-label="Comp Expectation">

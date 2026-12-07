@@ -931,7 +931,7 @@ export const adminApi = {
         headers['x-admin-token'] = adminToken;
       }
       const res = await fetch(
-        `${getApiBaseUrl()}/candidate/resume/${encodeURIComponent(filename)}?json=true&inline=true`,
+        `${getAdminApiBase()}/resumes/${encodeURIComponent(filename)}?json=true&inline=true`,
         { credentials: 'include', headers }
       );
       if (!res.ok) {

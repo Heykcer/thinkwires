@@ -1596,6 +1596,20 @@ export const downloadResume = async (req, res) => {
     let candidatePrincipal = req.candidate || null;
     let isAdmin = false;
 
+    if (req.admin) {
+      const reqAdminRole = (req.admin.role || '').toLowerCase();
+      if (reqAdminRole === 'cms_admin') {
+        return res.status(403).json({
+          success: false,
+          error:
+            'Access denied: CMS Administrators are restricted from viewing candidate resumes (RBAC_CMS_ADMIN_RESTRICTED).',
+        });
+      }
+      if (['superadmin', 'admin', 'manpower_admin', 'hr_admin', 'recruiter'].includes(reqAdminRole)) {
+        isAdmin = true;
+      }
+    }
+
     // Check if candidate is already attached by middleware
     if (!candidatePrincipal) {
       const candidateToken =
