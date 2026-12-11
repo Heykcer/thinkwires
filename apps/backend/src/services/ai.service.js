@@ -487,6 +487,12 @@ class AIServiceClient {
         candidateData.name || candidateData.candidateName || 'Candidate',
       candidate_skills:
         candidateData.skills || candidateData.technicalSkills || [],
+      candidate_experience:
+        candidateData.experience !== undefined
+          ? Number(candidateData.experience)
+          : undefined,
+      resume_summary:
+        candidateData.resumeSummary || candidateData.resumeText || '',
       job_description: jobData.description || '',
       passing_threshold: 75,
       time_limit_minutes: 20,
@@ -1257,21 +1263,73 @@ class AIServiceClient {
 
   fallbackGenerateAssessment(jobData = {}, candidateData = {}) {
     const title = jobData.jobTitle || jobData.title || 'Full Stack Engineer';
+    const reqSkills = Array.isArray(jobData.requiredSkills)
+      ? jobData.requiredSkills
+      : Array.isArray(jobData.skills)
+      ? jobData.skills
+      : [];
+    const candSkills = Array.isArray(candidateData.skills)
+      ? candidateData.skills
+      : Array.isArray(candidateData.technicalSkills)
+      ? candidateData.technicalSkills
+      : [];
+
+    const seenSkills = new Set();
+    const blendedSkills = [];
+    for (const s of [...reqSkills, ...candSkills]) {
+      const clean = String(s || '').trim();
+      if (clean && !seenSkills.has(clean.toLowerCase())) {
+        seenSkills.add(clean.toLowerCase());
+        blendedSkills.push(clean);
+      }
+    }
     const skills =
-      (Array.isArray(jobData.requiredSkills) && jobData.requiredSkills.length > 0 && jobData.requiredSkills) ||
-      (Array.isArray(jobData.skills) && jobData.skills.length > 0 && jobData.skills) ||
-      (Array.isArray(candidateData.skills) && candidateData.skills.length > 0 && candidateData.skills) ||
-      (Array.isArray(candidateData.technicalSkills) && candidateData.technicalSkills.length > 0 && candidateData.technicalSkills) ||
-      ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Docker'];
+      blendedSkills.length > 0
+        ? blendedSkills
+        : ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Docker'];
 
     const primarySkill = skills[0] || 'Modern Architecture';
-    const secondarySkill = skills[1] || 'Cloud & Database Engineering';
+    const secondarySkill = skills[1] || primarySkill;
+    const tertiarySkill = skills[2] || secondarySkill;
     const department = jobData.department || 'Engineering';
 
-    const questions = [
-      // ── 7 MULTIPLE CHOICE QUESTIONS ──────────────────────────────────────
+    const rawTier = String(jobData.experienceTier || '').toLowerCase();
+    const expYears = Number(candidateData.experience);
+    let tier = 'mid';
+    if (/(lead|staff|principal|architect|director)/.test(rawTier)) tier = 'lead';
+    else if (/(senior|sr)/.test(rawTier)) tier = 'senior';
+    else if (/(junior|jr|entry|intern|associate|fresher)/.test(rawTier)) tier = 'junior';
+    else if (!rawTier && Number.isFinite(expYears)) {
+      tier = expYears < 2 ? 'junior' : expYears < 5 ? 'mid' : expYears < 9 ? 'senior' : 'lead';
+    }
+    const tierLabel = {
+      junior: 'Junior / Entry-Level',
+      mid: 'Mid-Level',
+      senior: 'Senior',
+      lead: 'Lead / Staff',
+    }[tier];
+
+    const shuffle = (arr) => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = crypto.randomInt(0, i + 1);
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+
+    const shuffleMcq = (mcq) => {
+      const correctText = mcq.options[mcq.correct_option_index];
+      const shuffledOptions = shuffle(mcq.options);
+      return {
+        ...mcq,
+        options: shuffledOptions,
+        correct_option_index: shuffledOptions.indexOf(correctText),
+      };
+    };
+
+    const mcqBank = [
       {
-        id: 'q1',
         type: 'mcq',
         points: 10,
         question: `In modern ${primarySkill} architectures, how should you optimize resource rendering or prevent unnecessary sub-component state re-evaluations?`,
@@ -1286,7 +1344,6 @@ class AIServiceClient {
           'Memoization and stable callback references minimize redundant reconciliations and unnecessary DOM operations.',
       },
       {
-        id: 'q2',
         type: 'mcq',
         points: 10,
         question: `When configuring asynchronous pipelines or APIs in ${secondarySkill}, what is the optimal pattern to handle rate-limiting and service degradation?`,
@@ -1301,7 +1358,6 @@ class AIServiceClient {
           'Exponential backoff combined with jitter prevents thundering herd problems, and circuit breakers stop cascade failures.',
       },
       {
-        id: 'q3',
         type: 'mcq',
         points: 10,
         question:
@@ -1317,7 +1373,6 @@ class AIServiceClient {
           'Connection pools maintain open backend processes, preventing the high CPU and memory overhead of creating a new socket connection per query.',
       },
       {
-        id: 'q4',
         type: 'mcq',
         points: 10,
         question:
@@ -1333,7 +1388,6 @@ class AIServiceClient {
           'Content-Security-Policy restricts executable scripts and resource origins, providing robust defense against XSS.',
       },
       {
-        id: 'q5',
         type: 'mcq',
         points: 10,
         question: `When scaling ${primarySkill} services, which caching strategy guarantees that database updates immediately invalidate stale read-replicas?`,
@@ -1348,7 +1402,6 @@ class AIServiceClient {
           'Write-through caching ensures cache updates happen simultaneously with database writes, preventing stale reads.',
       },
       {
-        id: 'q6',
         type: 'mcq',
         points: 10,
         question:
@@ -1364,7 +1417,6 @@ class AIServiceClient {
           'An idempotency key ensures that if a network failure causes a client retry, the server recognizes the duplicate and avoids charging twice.',
       },
       {
-        id: 'q7',
         type: 'mcq',
         points: 10,
         question:
@@ -1379,10 +1431,83 @@ class AIServiceClient {
         explanation:
           'Multi-stage builds leave compilers and dev dependencies behind, drastically reducing image size and attack surface.',
       },
-
-      // ── 2 SITUATIONAL SYSTEM DESIGN SCENARIOS ────────────────────────────
       {
-        id: 'q8',
+        type: 'mcq',
+        points: 10,
+        question: `When designing REST APIs for ${secondarySkill} services, why is keyset (cursor) pagination preferred over OFFSET pagination on large datasets?`,
+        options: [
+          'Cursor pagination avoids linear row scanning O(N) and prevents skipped or duplicated rows during concurrent inserts',
+          'Cursor pagination automatically encrypts primary keys in transit',
+          'OFFSET pagination cannot be combined with ORDER BY clauses',
+          'Cursor pagination caches entire tables in browser localStorage',
+        ],
+        correct_option_index: 0,
+        explanation:
+          'Keyset pagination uses indexed seek predicates, maintaining constant query latency even on deep pages.',
+      },
+      {
+        type: 'mcq',
+        points: 10,
+        question:
+          'How should HMAC-SHA256 request signatures be compared on the server to prevent timing side-channel attacks?',
+        options: [
+          'Using strict equality (===) after converting both hashes to lowercase',
+          'Using a constant-time comparison function (e.g. crypto.timingSafeEqual)',
+          'Comparing only the first 8 hex characters for faster throughput',
+          'Decrypting the HMAC digest back to plaintext before comparison',
+        ],
+        correct_option_index: 1,
+        explanation:
+          'Constant-time comparison prevents attackers from inferring signature bytes based on early-exit comparison latency.',
+      },
+      {
+        type: 'mcq',
+        points: 10,
+        question: `In ${tertiarySkill} deployments, what is the primary advantage of blue-green deployment over in-place rolling updates?`,
+        options: [
+          'It eliminates the need for automated health checks',
+          'It enables instant traffic rollback to an untouched, warmed previous environment if anomalies appear',
+          'It halves cloud compute costs by shutting down all staging nodes',
+          'It bypasses database schema compatibility requirements',
+        ],
+        correct_option_index: 1,
+        explanation:
+          'Blue-green deployments keep the prior environment intact so traffic can switch back immediately on regression.',
+      },
+      {
+        type: 'mcq',
+        points: 10,
+        question:
+          'Why should HttpOnly, Secure, and SameSite attributes be set on authentication session cookies?',
+        options: [
+          'To allow client-side JavaScript to read and refresh the JWT directly',
+          'To block XSS scripts from reading tokens and mitigate CSRF cross-site cookie transmission',
+          'To compress cookie payloads using Brotli before sending headers',
+          'To share session cookies across unrelated third-party domains',
+        ],
+        correct_option_index: 1,
+        explanation:
+          'HttpOnly blocks document.cookie access, Secure enforces HTTPS, and SameSite restricts cross-origin CSRF vectors.',
+      },
+      {
+        type: 'mcq',
+        points: 10,
+        question:
+          'Which indexing strategy best accelerates JSONB containment queries (@>) in PostgreSQL?',
+        options: [
+          'B-Tree index on the raw text representation',
+          'GIN (Generalized Inverted Index) on the JSONB column',
+          'Hash index on the primary key only',
+          'BRIN index on a boolean status flag',
+        ],
+        correct_option_index: 1,
+        explanation:
+          'GIN indexes index keys and values inside JSONB documents, making containment lookups fast.',
+      },
+    ];
+
+    const scenarioBank = [
+      {
         type: 'scenario',
         points: 15,
         scenario: `You are leading the ${department} team for a high-traffic staffing platform. During a product launch, the candidate application endpoint encounters a 10x traffic spike. The database write IOPS hit 95% capacity, causing HTTP 504 gateway timeouts for applicant submissions.`,
@@ -1392,7 +1517,6 @@ class AIServiceClient {
           'Evaluates understanding of message queues, asynchronous task workers, backpressure management, and database connection pooling.',
       },
       {
-        id: 'q9',
         type: 'scenario',
         points: 15,
         scenario:
@@ -1402,10 +1526,28 @@ class AIServiceClient {
         rubric:
           'Evaluates knowledge of vector embeddings, indexing algorithms (HNSW vs IVFFlat), and memory-efficient search architecture.',
       },
-
-      // ── 1 PRACTICAL CODE EXERCISE ────────────────────────────────────────
       {
-        id: 'q10',
+        type: 'scenario',
+        points: 15,
+        scenario: `Your ${primarySkill} and ${secondarySkill} service integrates an external LLM API that intermittently takes 12-20 seconds or returns 429 rate-limit errors during peak business hours.`,
+        question:
+          'Design a resilient orchestration layer covering timeouts, bounded concurrency, circuit breaking, deterministic fallback, and response caching without leaking sensitive PII to third-party logs.',
+        rubric:
+          'Evaluates circuit breakers, latency budgets, PII redaction, and graceful degradation.',
+      },
+      {
+        type: 'scenario',
+        points: 15,
+        scenario: `A security audit flags that multi-tenant ${department} endpoints rely solely on client-supplied IDs without fine-grained ownership verification (BOLA/IDOR risk).`,
+        question:
+          'Walk through how you would enforce object-level authorization, CSRF protection, and tamper-evident audit logging without degrading read latency.',
+        rubric:
+          'Evaluates RBAC/ABAC enforcement, BOLA/IDOR remediation, and defense-in-depth API design.',
+      },
+    ];
+
+    const practicalBank = [
+      {
         type: 'practical',
         points: 20,
         title: `High-Throughput Task Batcher in ${primarySkill}`,
@@ -1415,15 +1557,50 @@ class AIServiceClient {
         solution_rubric:
           'Evaluates Promise orchestration, closure state management, timer clearing, and batch error propagation.',
       },
+      {
+        type: 'practical',
+        points: 20,
+        title: `Sliding-Window Rate Limiter for ${secondarySkill}`,
+        instructions:
+          'Implement `createRateLimiter(limit, windowMs)` returning an `allow(clientKey, nowMs)` function that permits at most `limit` requests in any rolling `windowMs` interval and evicts expired timestamps to prevent memory leaks.',
+        starter_code: `function createRateLimiter(limit = 5, windowMs = 60000) {\n  const buckets = new Map();\n\n  return function allow(clientKey, nowMs = Date.now()) {\n    // TODO: Prune expired timestamps outside [nowMs - windowMs, nowMs] and enforce limit\n  };\n}`,
+        solution_rubric:
+          'Evaluates sliding-window correctness, O(k) pruning, edge-case boundary timestamps, and memory hygiene.',
+      },
+      {
+        type: 'practical',
+        points: 20,
+        title: `Bounded Concurrency Async Pool in ${primarySkill}`,
+        instructions:
+          'Implement `mapWithConcurrency(items, workerFn, concurrency)` that processes all `items` through `workerFn` with at most `concurrency` active promises at any moment, preserving the original output order.',
+        starter_code: `async function mapWithConcurrency(items, workerFn, concurrency = 4) {\n  const results = new Array(items.length);\n  // TODO: Dispatch at most \`concurrency\` workers and preserve input index order\n  return results;\n}`,
+        solution_rubric:
+          'Evaluates async worker pools, index preservation, error handling, and empty/small-array edge cases.',
+      },
     ];
+
+    const selectedMcqs = shuffle(mcqBank).slice(0, 7).map(shuffleMcq);
+    const selectedScenarios = shuffle(scenarioBank).slice(0, 2);
+    const selectedPractical = shuffle(practicalBank).slice(0, 1);
+
+    const questions = [
+      ...selectedMcqs,
+      ...selectedScenarios,
+      ...selectedPractical,
+    ].map((q, index) => ({
+      id: `q${index + 1}`,
+      ...q,
+    }));
 
     const totalPoints = questions.reduce((sum, q) => sum + (q.points || 10), 0);
 
     return {
       success: true,
-      test_id: `eval_${Date.now()}`,
+      test_id: `eval_${Date.now()}_${crypto.randomInt(1000, 9999)}`,
       job_id: String(jobData.jobId || 'job_1'),
       job_title: title,
+      experience_tier: tierLabel,
+      blended_skills: skills.slice(0, 8),
       passing_threshold: 75,
       time_limit_minutes: 20,
       total_points: totalPoints,

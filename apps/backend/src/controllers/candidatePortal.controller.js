@@ -538,10 +538,32 @@ export const applyForJob = async (req, res) => {
                 jobTitle,
                 department,
                 requiredSkills: parsedSkills,
+                experienceTier:
+                  req.body.experienceTier ||
+                  req.body.experienceLevel ||
+                  (Number(totalExperienceYears || experience) >= 9
+                    ? 'Lead'
+                    : Number(totalExperienceYears || experience) >= 5
+                    ? 'Senior'
+                    : Number(totalExperienceYears || experience) < 2
+                    ? 'Junior'
+                    : 'Mid'),
               },
               {
                 name: `${resolvedFirstName} ${resolvedLastName}`,
-                skills: parsedSkills,
+                skills: [
+                  ...new Set([
+                    ...(Array.isArray(req.candidate?.technicalSkills)
+                      ? req.candidate.technicalSkills
+                      : []),
+                    ...parsedSkills,
+                  ]),
+                ],
+                experience: Number(totalExperienceYears || experience || 3),
+                resumeSummary:
+                  candidateNote ||
+                  coverLetter ||
+                  `${req.candidate?.headline || ''} ${skillSet}`.trim(),
               }
             ),
             null
@@ -768,10 +790,25 @@ export const applyForJob = async (req, res) => {
         { jobTitle, department, requiredSkills: parsedSkills }
       );
       const assessmentResult = await aiService.generateAssessment(
-        { jobId, jobTitle, department, requiredSkills: parsedSkills },
+        {
+          jobId,
+          jobTitle,
+          department,
+          requiredSkills: parsedSkills,
+          experienceTier: req.body.experienceTier || req.body.experienceLevel || 'Mid',
+        },
         {
           name: `${resolvedFirstName} ${resolvedLastName}`,
-          skills: parsedSkills,
+          skills: [
+            ...new Set([
+              ...(Array.isArray(req.candidate?.technicalSkills)
+                ? req.candidate.technicalSkills
+                : []),
+              ...parsedSkills,
+            ]),
+          ],
+          experience: Number(totalExperienceYears || experience || 3),
+          resumeSummary: candidateNote || coverLetter || '',
         }
       );
 
@@ -991,16 +1028,47 @@ export const getApplicationAssessment = async (req, res) => {
       !assessment.questions ||
       assessment.questions.length === 0
     ) {
+      let jobReq = null;
+      if (mongoose.connection.readyState === 1 && app.jobId) {
+        jobReq = await JobRequirement.findOne({
+          $or: [
+            ...(mongoose.Types.ObjectId.isValid(app.jobId)
+              ? [{ _id: app.jobId }]
+              : []),
+            { id: app.jobId },
+          ],
+        })
+          .select('skills experience experienceLevel description department')
+          .lean()
+          .catch(() => null);
+      }
+
+      const candSkills = Array.isArray(req.candidate?.technicalSkills)
+        ? req.candidate.technicalSkills
+        : [];
+      const appSkills = Array.isArray(app.skills) ? app.skills : [];
+      const jobSkills = Array.isArray(jobReq?.skills) ? jobReq.skills : [];
+
       assessment = await aiService.generateAssessment(
         {
           jobId: app.jobId,
           jobTitle: app.jobTitle,
-          department: app.department,
-          requiredSkills: app.skills || [],
+          department: app.department || jobReq?.department || 'Engineering',
+          requiredSkills: jobSkills.length > 0 ? jobSkills : appSkills,
+          experienceTier:
+            jobReq?.experienceLevel || jobReq?.experience || 'Mid',
+          description: jobReq?.description || '',
         },
         {
-          name: app.candidateName,
-          skills: app.skills || [],
+          name: app.candidateName || req.candidate?.name,
+          skills: [...new Set([...candSkills, ...appSkills])],
+          experience:
+            app.totalExperienceYears ?? req.candidate?.experience ?? 3,
+          resumeSummary:
+            req.candidate?.headline ||
+            app.candidateNote ||
+            app.coverLetter ||
+            '',
         }
       );
 

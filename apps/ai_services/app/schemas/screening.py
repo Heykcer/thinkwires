@@ -39,6 +39,8 @@ class GenerateAssessmentRequest(BaseModel):
     experience_tier: Optional[str] = "Mid"
     candidate_name: Optional[str] = ""
     candidate_skills: Optional[List[str]] = []
+    candidate_experience: Optional[float] = None
+    resume_summary: Optional[str] = ""
     job_description: Optional[str] = ""
     passing_threshold: Optional[int] = 75
     time_limit_minutes: Optional[int] = 20
