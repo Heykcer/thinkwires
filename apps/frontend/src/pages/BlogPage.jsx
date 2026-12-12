@@ -579,7 +579,7 @@ const BlogPage = () => {
                   marginBottom: '2rem',
                   borderRadius: '16px',
                   overflow: 'hidden',
-                  backgroundColor: '#f1f5f9',
+                  backgroundColor: '#0f172a',
                 }}
               >
                 <img
@@ -587,8 +587,8 @@ const BlogPage = () => {
                   alt={activeArticleModal.title}
                   style={{
                     width: '100%',
-                    maxHeight: '460px',
-                    objectFit: 'cover',
+                    maxHeight: '520px',
+                    objectFit: 'contain',
                     objectPosition: 'center',
                     display: 'block',
                   }}

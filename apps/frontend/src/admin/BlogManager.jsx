@@ -252,8 +252,9 @@ const BlogManager = () => {
     setUploadingCover(true);
     try {
       const optimized = await optimizeImageForUpload(file, {
-        targetWidth: 1280,
-        aspectRatio: 16 / 9,
+        targetWidth: 1600,
+        maxHeight: 1200,
+        aspectRatio: null,
         quality: 0.84,
         maxBytes: 350 * 1024,
       });
@@ -266,9 +267,11 @@ const BlogManager = () => {
       setCoverMeta({
         originalSize: optimized.originalSize,
         compressedSize: optimized.compressedSize,
+        width: optimized.width,
+        height: optimized.height,
       });
       showToast(
-        `Cover image compressed (${formatBytesLabel(optimized.originalSize)} → ${formatBytesLabel(optimized.compressedSize)}) and uploaded.`
+        `Cover image resized & compressed (${formatBytesLabel(optimized.originalSize)} → ${formatBytesLabel(optimized.compressedSize)}) without cropping.`
       );
     } catch (err) {
       const msg = err.message || 'Could not process or upload cover image.';
@@ -279,7 +282,7 @@ const BlogManager = () => {
     }
   };
 
-  // 16:9 Banner Image Handler (Validate -> Compress -> Upload to Storage -> Save URL)
+  // Cover Image Handler (Validate -> Resize without cropping -> Upload to Storage -> Save URL)
   const handleFeaturedFileSelect = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -989,8 +992,9 @@ const BlogManager = () => {
                     style={{
                       width: '100%',
                       height: '100%',
-                      objectFit: 'cover',
+                      objectFit: 'contain',
                       display: 'block',
+                      backgroundColor: '#0F172A',
                     }}
                   />
                 </div>
@@ -1260,7 +1264,7 @@ const BlogManager = () => {
                   </label>
                 </div>
 
-                {/* Cover Image (16:9 Banner) */}
+                {/* Cover Image */}
                 <div className="tw-form-group">
                   <div
                     style={{
@@ -1271,7 +1275,7 @@ const BlogManager = () => {
                     }}
                   >
                     <label className="tw-form-label" style={{ marginBottom: 0 }}>
-                      Cover Image (16:9 Banner)
+                      Cover Image
                     </label>
                     <div
                       style={{
@@ -1360,7 +1364,7 @@ const BlogManager = () => {
                           style={{
                             width: '100%',
                             height: '100%',
-                            objectFit: 'cover',
+                            objectFit: 'contain',
                           }}
                           onError={(e) => {
                             e.target.style.display = 'none';
@@ -1396,10 +1400,10 @@ const BlogManager = () => {
                             <CheckIcon size={14} color="#10B981" />
                             <span>
                               {uploadingCover
-                                ? 'Compressing & Uploading...'
+                                ? 'Resizing & Uploading...'
                                 : coverMeta
-                                  ? `Cover Ready (16:9 • ${formatBytesLabel(coverMeta.compressedSize)})`
-                                  : 'Cover Image Ready (Fixed 16:9)'}
+                                  ? `Cover Ready (Full Image • ${formatBytesLabel(coverMeta.compressedSize)})`
+                                  : 'Cover Image Ready (Full Image)'}
                             </span>
                           </span>
                           <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -1550,7 +1554,7 @@ const BlogManager = () => {
                       display: 'block',
                     }}
                   >
-                    Image is automatically formatted to a 16:9 ratio so cards and banner displays stay uniform.
+                    Image is resized and compressed automatically without cropping so all content is preserved.
                   </span>
                 </div>
 
