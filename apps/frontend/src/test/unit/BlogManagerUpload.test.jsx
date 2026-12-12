@@ -88,10 +88,11 @@ describe('BlogManager Image Validation, Compression, Separate Upload & Mobile/De
         });
         cb(blob);
       });
+      const drawImageSpy = vi.fn();
       const mockGetContext = vi.fn(() => ({
         imageSmoothingEnabled: false,
         imageSmoothingQuality: 'low',
-        drawImage: vi.fn(),
+        drawImage: drawImageSpy,
       }));
       const origCreateElement = document.createElement.bind(document);
       vi.spyOn(document, 'createElement').mockImplementation((tag) => {
@@ -112,16 +113,29 @@ describe('BlogManager Image Validation, Compression, Separate Upload & Mobile/De
 
       try {
         const result = await optimizeImageForUpload(largePng, {
-          targetWidth: 1280,
-          aspectRatio: 16 / 9,
+          targetWidth: 1600,
+          maxHeight: 1200,
+          aspectRatio: null,
           maxBytes: 350 * 1024,
         });
 
         expect(result.file).toBeInstanceOf(File);
         expect(result.mimeType).toBe('image/webp');
         expect(result.compressedSize).toBeLessThan(result.originalSize);
-        expect(result.width).toBe(1280);
-        expect(result.height).toBe(720);
+        // 2560x1440 scaled proportionally into 1600x1200 -> 1600x900 with zero cropping (sx=0, sy=0, sW=2560, sH=1440)
+        expect(result.width).toBe(1600);
+        expect(result.height).toBe(900);
+        expect(drawImageSpy).toHaveBeenCalledWith(
+          expect.anything(),
+          0,
+          0,
+          2560,
+          1440,
+          0,
+          0,
+          1600,
+          900
+        );
       } finally {
         URL.createObjectURL = origCreateObjUrl;
         URL.revokeObjectURL = origRevokeObjUrl;
@@ -202,7 +216,7 @@ describe('BlogManager Image Validation, Compression, Separate Upload & Mobile/De
       });
 
       expect(
-        await screen.findByText(/Cover Ready \(16:9/i)
+        await screen.findByText(/Cover Ready \(Full Image/i)
       ).toBeInTheDocument();
 
       // Fill required fields

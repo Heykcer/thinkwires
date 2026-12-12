@@ -129,14 +129,16 @@ const encodeWithFallbackFormat = async (canvas, quality) => {
 };
 
 /**
- * Crops, resizes, and compresses an image into a compact WebP/JPEG File ready for multipart upload.
+ * Resizes and compresses an image into a compact WebP/JPEG File ready for multipart upload.
+ * Preserves the full image without cropping when aspectRatio is null/omitted.
  * Never returns Base64 Data URLs.
  */
 export const optimizeImageForUpload = async (
   file,
   {
     targetWidth = 1280,
-    aspectRatio = 16 / 9,
+    maxHeight = null,
+    aspectRatio = null,
     quality = 0.84,
     maxBytes = 350 * 1024,
     maxUploadBytes = MAX_UPLOAD_IMAGE_BYTES,
@@ -181,10 +183,18 @@ export const optimizeImageForUpload = async (
     }
   }
 
-  let outWidth = Math.min(targetWidth, sWidth);
-  let outHeight = aspectRatio
-    ? Math.round(outWidth / aspectRatio)
-    : Math.round((outWidth * sHeight) / sWidth);
+  let outWidth;
+  let outHeight;
+  if (aspectRatio) {
+    outWidth = Math.min(targetWidth, sWidth);
+    outHeight = Math.round(outWidth / aspectRatio);
+  } else {
+    const widthScale = targetWidth ? targetWidth / sWidth : 1;
+    const heightScale = maxHeight ? maxHeight / sHeight : 1;
+    const scale = Math.min(1, widthScale, heightScale);
+    outWidth = Math.max(1, Math.round(sWidth * scale));
+    outHeight = Math.max(1, Math.round(sHeight * scale));
+  }
 
   const renderCanvas = (w, h) => {
     const canvas = document.createElement('canvas');
